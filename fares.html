@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عيادة الدكتور فارس لطب الأسنان</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{primary:{50:'#F0FDFA',100:'#CCFBF1',200:'#99F6E4',300:'#5EEAD4',400:'#2DD4BF',500:'#14B8A6',600:'#0D9488',700:'#0F766E',800:'#115E59',900:'#134E4A'},wa:'#25D366'},fontFamily:{cairo:['Cairo','sans-serif'],pop:['Poppins','sans-serif']}}}}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:#F8FAFC;color:#0F172A;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#F1F5F9}
+::-webkit-scrollbar-thumb{background:#0D9488;border-radius:3px}
+.page{display:none;animation:fadeUp .5s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse-ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.float-anim{animation:float 3s ease-in-out infinite}
+.wa-btn::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:#25D366;animation:pulse-ring 1.5s infinite;z-index:-1}
+.hero-bg{background:linear-gradient(135deg,rgba(15,23,42,.85),rgba(13,148,136,.6)),url('https://picsum.photos/seed/dental-modern/1920/1080.jpg') center/cover}
+.glass{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15)}
+.card-hover{transition:all .35s cubic-bezier(.4,0,.2,1)}
+.card-hover:hover{transform:translateY(-8px);box-shadow:0 20px 60px rgba(13,148,136,.15)}
+.nav-link{position:relative;transition:color .3s}
+.nav-link::after{content:'';position:absolute;bottom:-4px;right:0;width:0;height:2px;background:#0D9488;transition:width .3s}
+.nav-link:hover::after,.nav-link.active::after{width:100%}
+.nav-link:hover,.nav-link.active{color:#0D9488}
+.sidebar-link{transition:all .25s;border-right:3px solid transparent}
+.sidebar-link:hover,.sidebar-link.active{background:#F0FDFA;color:#0D9488;border-right-color:#0D9488}
+.badge{padding:2px 10px;border-radius:9999px;font-size:.75rem;font-weight:600}
+.badge-wait{background:#FEF3C7;color:#92400E}
+.badge-confirm{background:#D1FAE5;color:#065F46}
+.badge-done{background:#DBEAFE;color:#1E40AF}
+.badge-cancel{background:#FEE2E2;color:#991B1B}
+.badge-resched{background:#E0E7FF;color:#3730A3}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:1rem;max-width:600px;width:95%;max-height:90vh;overflow-y:auto;animation:slideIn .3s ease}
+.toast-container{position:fixed;top:20px;left:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:.75rem;color:#fff;font-size:.875rem;animation:slideIn .3s ease;display:flex;align-items:center;gap:8px;min-width:280px}
+.toast-success{background:#059669}
+.toast-error{background:#DC2626}
+.toast-info{background:#0D9488}
+.stat-num{font-family:'Poppins',sans-serif}
+input,select,textarea{font-family:'Cairo',sans-serif}
+.table-row:hover{background:#F0FDFA}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:.5rem;cursor:pointer;transition:all .2s;font-size:.875rem}
+.cal-day:hover{background:#CCFBF1}
+.cal-day.today{border:2px solid #0D9488;font-weight:700}
+.cal-day.has-apt{position:relative}
+.cal-day.has-apt::after{content:'';width:6px;height:6px;border-radius:50%;background:#0D9488;position:absolute;bottom:4px}
+.admin-section{display:none;animation:fadeUp .4s ease}
+.admin-section.active{display:block}
+@media(max-width:768px){.hero-text h1{font-size:1.75rem!important}.hero-text p{font-size:.95rem!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== جهاز إشعارات ===== -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- ===== مودال عام ===== -->
+<div class="modal-overlay" id="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<!-- ===== زر واتساب عائم ===== -->
+<a id="waFloat" href="https://wa.me/966500000000?text=مرحباً، أريد الاستفسار عن خدمات العيادة" target="_blank"
+ class="wa-btn fixed bottom-6 left-6 z-50 w-14 h-14 bg-wa rounded-full flex items-center justify-center text-white text-2xl shadow-lg hover:scale-110 transition-transform" title="تواصل عبر واتساب">
+<i class="fab fa-whatsapp"></i>
+</a>
+
+<!-- ==================== الواجهة الأمامية ==================== -->
+<div id="frontend">
+
+<!-- ===== الهيدر ===== -->
+<header id="mainHeader" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-white/80 backdrop-blur-lg border-b border-slate-100">
+<div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
+  <a href="#home" class="flex items-center gap-2">
+    <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center"><i class="fas fa-tooth text-white text-lg"></i></div>
+    <div><span class="font-bold text-primary-700 text-sm leading-tight block">عيادة الدكتور فارس</span><span class="text-[10px] text-slate-400">لطب الأسنان</span></div>
+  </a>
+  <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+    <a href="#home" class="nav-link active" data-nav>الرئيسية</a>
+    <a href="#about" class="nav-link" data-nav>من نحن</a>
+    <a href="#services" class="nav-link" data-nav>الخدمات</a>
+    <a href="#appointments" class="nav-link" data-nav>الحجوزات</a>
+    <a href="#blog" class="nav-link" data-nav>المدونة</a>
+    <a href="#contact" class="nav-link" data-nav>اتصل بنا</a>
+  </nav>
+  <div class="flex items-center gap-3">
+    <a href="#appointments" class="hidden sm:inline-flex bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-full text-sm font-semibold transition-colors">احجز موعدك الآن</a>
+    <button id="mobileMenuBtn" class="lg:hidden text-slate-700 text-xl"><i class="fas fa-bars"></i></button>
+  </div>
+</div>
+<!-- القائمة المتنقلة -->
+<div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pb-4">
+  <nav class="flex flex-col gap-1 text-sm font-medium text-slate-600 pt-2">
+    <a href="#home" class="py-2 px-3 rounded-lg hover:bg-primary-50 hover:text-primary-700 transition" data-nav>الرئيسية</a>
+    <a href="#about" class="py-2 px-3 rounded-lg hover:bg-primary-50 hover:text-primary-700 transition" data-nav>من نحن</a>
+    <a href="#services" class="py-2 px-3 rounded-lg hover:bg-primary-50 hover:text-primary-700 transition" data-nav>الخدمات</a>
+    <a href="#appointments" class="py-2 px-3 rounded-lg hover:bg-primary-50 hover:text-primary-700 transition" data-nav>الحجوزات</a>
+    <a href="#blog" class="py-2 px-3 rounded-lg hover:bg-primary-50 hover:text-primary-700 transition" data-nav>المدونة</a>
+    <a href="#contact" class="py-2 px-3 rounded-lg hover:bg-primary-50 hover:text-primary-700 transition" data-nav>اتصل بنا</a>
+    <a href="#appointments" class="mt-2 bg-primary-600 text-white text-center py-2.5 rounded-full font-semibold">احجز موعدك الآن</a>
+  </nav>
+</div>
+</header>
+
+<main class="pt-16">
+
+<!-- ===== الصفحة الرئيسية ===== -->
+<div id="page-home" class="page active">
+
+<!-- هيرو -->
+<section class="hero-bg min-h-[90vh] flex items-center relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent"></div>
+  <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center relative z-10 py-20">
+    <div class="hero-text text-white">
+      <span class="inline-block bg-white/15 backdrop-blur-sm text-primary-200 text-xs font-semibold px-4 py-1.5 rounded-full mb-6 border border-white/10"><i class="fas fa-star ml-1"></i> عيادة متميزة معتمدة</span>
+      <h1 class="text-4xl md:text-5xl lg:text-[3.4rem] font-black leading-tight mb-6">ابتسامتك تهمنا...<br><span class="text-primary-300">عيادة الدكتور فارس</span></h1>
+      <p class="text-lg text-slate-200 mb-8 leading-relaxed max-w-lg">أفضل رعاية أسنان بتقنيات حديثة وفريق محترف يضع صحتك وابتسامتك في أولوياته</p>
+      <div class="flex flex-wrap gap-4">
+        <a href="#appointments" class="bg-primary-500 hover:bg-primary-400 text-white px-8 py-3 rounded-full font-bold transition-all hover:shadow-lg hover:shadow-primary-500/30"><i class="fas fa-calendar-check ml-2"></i>احجز موعد</a>
+        <a href="#about" class="glass text-white px-8 py-3 rounded-full font-bold transition-all hover:bg-white/20"><i class="fas fa-info-circle ml-2"></i>تعرف علينا</a>
+      </div>
+    </div>
+    <div class="hidden lg:grid grid-cols-2 gap-4">
+      <div class="space-y-4">
+        <div class="glass rounded-2xl p-5 text-white text-center float-anim"><div class="stat-num text-3xl font-extrabold text-primary-300" data-count="12500">0</div><div class="text-sm text-slate-300 mt-1">مريض سعيد</div></div>
+        <div class="glass rounded-2xl p-5 text-white text-center float-anim" style="animation-delay:.5s"><div class="stat-num text-3xl font-extrabold text-primary-300" data-count="15">0</div><div class="text-sm text-slate-300 mt-1">سنة خبرة</div></div>
+      </div>
+      <div class="space-y-4 mt-8">
+        <div class="glass rounded-2xl p-5 text-white text-center float-anim" style="animation-delay:1s"><div class="stat-num text-3xl font-extrabold text-primary-300" data-count="98">0</div><div class="text-sm text-slate-300 mt-1">% نسبة الرضا</div></div>
+        <div class="glass rounded-2xl p-5 text-white text-center float-anim" style="animation-delay:1.5s"><div class="stat-num text-3xl font-extrabold text-primary-300" data-count="8">0</div><div class="text-sm text-slate-300 mt-1">تخصصات</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-[#F8FAFC] to-transparent"></div>
+</section>
+
+<!-- إحصائيات موبايل -->
+<section class="lg:hidden bg-white py-8">
+<div class="max-w-7xl mx-auto px-4 grid grid-cols-4 gap-3 text-center">
+  <div><div class="stat-num text-2xl font-extrabold text-primary-600" data-count="12500">0</div><div class="text-xs text-slate-500">مريض</div></div>
+  <div><div class="stat-num text-2xl font-extrabold text-primary-600" data-count="15">0</div><div class="text-xs text-slate-500">سنة خبرة</div></div>
+  <div><div class="stat-num text-2xl font-extrabold text-primary-600" data-count="98">0</div><div class="text-xs text-slate-500">% رضا</div></div>
+  <div><div class="stat-num text-2xl font-extrabold text-primary-600" data-count="8">0</div><div class="text-xs text-slate-500">تخصصات</div></div>
+</div>
+</section>
+
+<!-- الخدمات -->
+<section class="py-20 bg-white" id="home-services">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="text-center mb-14">
+    <span class="text-primary-600 font-semibold text-sm">ما نقدمه لك</span>
+    <h2 class="text-3xl md:text-4xl font-black mt-2 text-slate-800">خدماتنا الطبية</h2>
+    <p class="text-slate-500 mt-3 max-w-xl mx-auto">نقدم مجموعة شاملة من خدمات طب الأسنان باستخدام أحدث التقنيات والمعدات</p>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="homeServicesGrid"></div>
+  <div class="text-center mt-10"><a href="#services" class="text-primary-600 font-bold hover:text-primary-700 transition">عرض جميع الخدمات <i class="fas fa-arrow-left mr-1"></i></a></div>
+</div>
+</section>
+
+<!-- المميزات -->
+<section class="py-20 bg-primary-50/50">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="text-center mb-14">
+    <span class="text-primary-600 font-semibold text-sm">لماذا نحن؟</span>
+    <h2 class="text-3xl md:text-4xl font-black mt-2 text-slate-800">ما يميز عيادتنا</h2>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="text-center group"><div class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-primary-600 group-hover:text-white text-primary-600 transition-all duration-300 text-2xl"><i class="fas fa-microchip"></i></div><h3 class="font-bold text-lg mb-2">تقنيات حديثة</h3><p class="text-slate-500 text-sm leading-relaxed">نستخدم أحدث الأجهزة والتقنيات العالمية في التشخيص والعلاج</p></div>
+    <div class="text-center group"><div class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-primary-600 group-hover:text-white text-primary-600 transition-all duration-300 text-2xl"><i class="fas fa-user-md"></i></div><h3 class="font-bold text-lg mb-2">فريق متخصص</h3><p class="text-slate-500 text-sm leading-relaxed">أطباء مؤهلون بخبرات عالية ومتابعة دورية مستمرة</p></div>
+    <div class="text-center group"><div class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-primary-600 group-hover:text-white text-primary-600 transition-all duration-300 text-2xl"><i class="fas fa-shield-virus"></i></div><h3 class="font-bold text-lg mb-2">بيئة آمنة</h3><p class="text-slate-500 text-sm leading-relaxed">تعقيم صارم ومعايير سلامة دولية لراحتك وأمانك</p></div>
+    <div class="text-center group"><div class="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-primary-600 group-hover:text-white text-primary-600 transition-all duration-300 text-2xl"><i class="fas fa-clock"></i></div><h3 class="font-bold text-lg mb-2">مواعيد مرنة</h3><p class="text-slate-500 text-sm leading-relaxed">نوفر مواعيد مرنة تناسب جدولك بما في ذلك المسائي</p></div>
+  </div>
+</div>
+</section>
+
+<!-- آراء المرضى -->
+<section class="py-20 bg-white">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="text-center mb-14">
+    <span class="text-primary-600 font-semibold text-sm">آراء مرضانا</span>
+    <h2 class="text-3xl md:text-4xl font-black mt-2 text-slate-800">ماذا يقول مرضانا عنا</h2>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6" id="testimonialsGrid"></div>
+</div>
+</section>
+
+<!-- دعوة للتواصل -->
+<section class="py-20 bg-gradient-to-l from-primary-700 to-primary-900 relative overflow-hidden">
+<div class="absolute inset-0 opacity-10"><div class="absolute top-10 right-10 w-72 h-72 bg-white rounded-full blur-3xl"></div><div class="absolute bottom-10 left-10 w-96 h-96 bg-primary-300 rounded-full blur-3xl"></div></div>
+<div class="max-w-3xl mx-auto px-4 text-center relative z-10">
+  <h2 class="text-3xl md:text-4xl font-black text-white mb-4">جاهز لابتسامة جديدة؟</h2>
+  <p class="text-primary-100 text-lg mb-8">احجز استشارتك المجانية اليوم ودعنا نعتني بابتسامتك</p>
+  <div class="flex flex-wrap justify-center gap-4">
+    <a href="#appointments" class="bg-white text-primary-700 px-8 py-3.5 rounded-full font-bold hover:shadow-xl transition-all hover:scale-105"><i class="fas fa-calendar-check ml-2"></i>احجز استشارتك</a>
+    <a href="https://wa.me/966500000000?text=مرحباً، أريد حجز موعد استشارة" target="_blank" class="bg-wa hover:bg-green-600 text-white px-8 py-3.5 rounded-full font-bold transition-all hover:scale-105"><i class="fab fa-whatsapp ml-2 text-xl"></i>تواصل عبر واتساب</a>
+  </div>
+</div>
+</section>
+
+</div><!-- /page-home -->
+
+<!-- ===== صفحة من نحن ===== -->
+<div id="page-about" class="page">
+<section class="pt-24 pb-16 bg-gradient-to-b from-primary-50 to-white">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="text-center mb-16"><span class="text-primary-600 font-semibold text-sm">تعرف علينا</span><h2 class="text-3xl md:text-4xl font-black mt-2">من نحن</h2></div>
+  <!-- قصة العيادة -->
+  <div class="grid lg:grid-cols-2 gap-12 items-center mb-20">
+    <div><h3 class="text-2xl font-bold mb-4 text-slate-800">قصتنا ورؤيتنا</h3><p class="text-slate-600 leading-relaxed mb-4">تأسست عيادة الدكتور فارس لطب الأسنان عام 2009 برؤية واضحة: تقديم رعاية أسنان استثنائية تجمع بين الخبرة العالية والتقنيات المتقدمة في بيئة مريحة وآمنة.</p><p class="text-slate-600 leading-relaxed mb-6">نؤمن بأن كل مريض يستحق أفضل ما يمكن تقديمه، ونعمل على بناء علاقات ثقة طويلة الأمد مع مرضانا من خلال الشفافية والاحترافية.</p>
+      <div class="grid grid-cols-2 gap-4"><div class="bg-primary-50 rounded-xl p-4 text-center"><div class="text-2xl font-black text-primary-700">رؤية</div><p class="text-sm text-slate-500 mt-1">أن نكون العيادة الأولى في المنطقة</p></div><div class="bg-primary-50 rounded-xl p-4 text-center"><div class="text-2xl font-black text-primary-700">رسالة</div><p class="text-sm text-slate-500 mt-1">رعاية أسنان عالمية بمحلية طيبة</p></div></div>
+    </div>
+    <div class="rounded-2xl overflow-hidden shadow-xl"><img src="https://picsum.photos/seed/dental-interior/600/400.jpg" alt="داخل العيادة" class="w-full h-80 object-cover"></div>
+  </div>
+  <!-- الدكتور فارس -->
+  <div class="bg-white rounded-3xl shadow-lg p-8 md:p-12 mb-20 border border-slate-100">
+    <div class="grid md:grid-cols-3 gap-8 items-center">
+      <div class="text-center"><div class="w-48 h-56 mx-auto rounded-2xl overflow-hidden shadow-lg mb-4"><img src="https://picsum.photos/seed/doctor-portrait/400/500.jpg" alt="الدكتور فارس" class="w-full h-full object-cover"></div></div>
+      <div class="md:col-span-2">
+        <h3 class="text-2xl font-black text-primary-700 mb-1">د. فارس محمد العتيبي</h3>
+        <p class="text-primary-500 font-semibold mb-4">استشاري طب الأسنان التجميلي والترميمي</p>
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div class="flex items-center gap-2 text-slate-600"><i class="fas fa-graduation-cap text-primary-500"></i>بكالوريوس طب أسنان - جامعة الملك سعود</div>
+          <div class="flex items-center gap-2 text-slate-600"><i class="fas fa-award text-primary-500"></i>ماجستير طب أسنان تجميلي - لندن</div>
+          <div class="flex items-center gap-2 text-slate-600"><i class="fas fa-certificate text-primary-500"></i>عضو الجمعية السعودية لطب الأسنان</div>
+          <div class="flex items-center gap-2 text-slate-600"><i class="fas fa-trophy text-primary-500"></i>جائزة التميز الطبي 2022</div>
+          <div class="flex items-center gap-2 text-slate-600"><i class="fas fa-user-md text-primary-500"></i>عضو الكلية الملكية للأطباء</div>
+          <div class="flex items-center gap-2 text-slate-600"><i class="fas fa-briefcase-medical text-primary-500"></i>+15 سنة خبرة مهنية</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- فريق العمل -->
+  <div class="mb-16">
+    <h3 class="text-2xl font-bold text-center mb-10">فريق العمل</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="teamGrid"></div>
+  </div>
+  <!-- معرض الصور -->
+  <div class="mb-8"><h3 class="text-2xl font-bold text-center mb-10">معرض صور العيادة</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="rounded-xl overflow-hidden h-48"><img src="https://picsum.photos/seed/clinic1/400/300.jpg" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"></div>
+      <div class="rounded-xl overflow-hidden h-48"><img src="https://picsum.photos/seed/clinic2/400/300.jpg" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"></div>
+      <div class="rounded-xl overflow-hidden h-48"><img src="https://picsum.photos/seed/clinic3/400/300.jpg" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"></div>
+      <div class="rounded-xl overflow-hidden h-48"><img src="https://picsum.photos/seed/clinic4/400/300.jpg" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"></div>
+    </div>
+  </div>
+</div>
+</section>
+</div><!-- /page-about -->
+
+<!-- ===== صفحة الخدمات ===== -->
+<div id="page-services" class="page">
+<section class="pt-24 pb-16">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="text-center mb-14"><span class="text-primary-600 font-semibold text-sm">خدماتنا المتكاملة</span><h2 class="text-3xl md:text-4xl font-black mt-2">جميع الخدمات</h2><p class="text-slate-500 mt-3 max-w-xl mx-auto">اضغط على أي خدمة لمعرفة التفاصيل الكاملة</p></div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="allServicesGrid"></div>
+</div>
+</section>
+</div><!-- /page-services -->
+
+<!-- ===== صفحة الحجوزات ===== -->
+<div id="page-appointments" class="page">
+<section class="pt-24 pb-16">
+<div class="max-w-4xl mx-auto px-4">
+  <div class="text-center mb-12"><span class="text-primary-600 font-semibold text-sm">سهولة الحجز</span><h2 class="text-3xl md:text-4xl font-black mt-2">احجز موعدك</h2></div>
+  <div class="bg-white rounded-3xl shadow-lg p-8 md:p-12 border border-slate-100">
+    <form id="bookingForm" class="space-y-5">
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">الاسم الكامل <span class="text-red-500">*</span></label><input type="text" id="bkName" required class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"></div>
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">رقم الهاتف <span class="text-red-500">*</span></label><input type="tel" id="bkPhone" required class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition" placeholder="05xxxxxxxx"></div>
+      </div>
+      <div><label class="block text-sm font-semibold text-slate-700 mb-1">البريد الإلكتروني</label><input type="email" id="bkEmail" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"></div>
+      <div class="grid sm:grid-cols-3 gap-5">
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">الخدمة المطلوبة</label><select id="bkService" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition bg-white"></select></div>
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">التاريخ المفضل</label><input type="date" id="bkDate" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"></div>
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">الوقت المفضل</label><select id="bkTime" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition bg-white">
+          <option value="">اختر الوقت</option><option>09:00 ص</option><option>09:30 ص</option><option>10:00 ص</option><option>10:30 ص</option><option>11:00 ص</option><option>11:30 ص</option><option>12:00 م</option><option>12:30 م</option><option>04:00 م</option><option>04:30 م</option><option>05:00 م</option><option>05:30 م</option><option>06:00 م</option><option>06:30 م</option><option>07:00 م</option><option>07:30 م</option><option>08:00 م</option><option>08:30 م</option>
+        </select></div>
+      </div>
+      <div><label class="block text-sm font-semibold text-slate-700 mb-1">ملاحظات إضافية</label><textarea id="bkNotes" rows="3" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition resize-none"></textarea></div>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button type="submit" class="flex-1 sm:flex-none bg-primary-600 hover:bg-primary-700 text-white px-10 py-3.5 rounded-full font-bold transition-all hover:shadow-lg hover:shadow-primary-500/20"><i class="fab fa-whatsapp ml-2 text-lg"></i>إرسال عبر واتساب</button>
+        <button type="button" onclick="submitBookingInternal()" class="flex-1 sm:flex-none bg-slate-100 hover:bg-slate-200 text-slate-700 px-10 py-3.5 rounded-full font-bold transition-all"><i class="fas fa-save ml-2"></i>حفظ داخلي</button>
+      </div>
+    </form>
+  </div>
+  <!-- ساعات العمل -->
+  <div class="mt-10 bg-white rounded-2xl shadow p-6 border border-slate-100">
+    <h3 class="font-bold text-lg mb-4"><i class="fas fa-clock text-primary-500 ml-2"></i>ساعات العمل</h3>
+    <div class="grid sm:grid-cols-2 gap-2 text-sm">
+      <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-600">السبت - الأربعاء</span><span class="font-semibold">09:00 ص - 01:00 م | 04:00 م - 09:00 م</span></div>
+      <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-600">الخميس</span><span class="font-semibold">09:00 ص - 01:00 م</span></div>
+      <div class="flex justify-between py-2"><span class="text-slate-600 text-red-500">الجمعة</span><span class="font-semibold text-red-500">عطلة</span></div>
+    </div>
+  </div>
+</div>
+</section>
+</div><!-- /page-appointments -->
+
+<!-- ===== صفحة المدونة ===== -->
+<div id="page-blog" class="page">
+<section class="pt-24 pb-16">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="text-center mb-14"><span class="text-primary-600 font-semibold text-sm">مقالات طبية</span><h2 class="text-3xl md:text-4xl font-black mt-2">المدونة</h2></div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8" id="blogGrid"></div>
+</div>
+</section>
+</div><!-- /page-blog -->
+
+<!-- ===== صفحة اتصل بنا ===== -->
+<div id="page-contact" class="page">
+<section class="pt-24 pb-16">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="text-center mb-14"><span class="text-primary-600 font-semibold text-sm">نسعد بتواصلكم</span><h2 class="text-3xl md:text-4xl font-black mt-2">اتصل بنا</h2></div>
+  <div class="grid lg:grid-cols-3 gap-8">
+    <!-- معلومات الاتصال -->
+    <div class="space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 card-hover">
+        <div class="flex items-center gap-4"><div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center text-primary-600 text-xl"><i class="fas fa-map-marker-alt"></i></div><div><h4 class="font-bold text-sm">العنوان</h4><p class="text-slate-500 text-sm">الرياض، حي الملقا، شارع الأمير سعد بن عبدالرحمن، برج النخيل، الطابق الثالث</p></div></div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 card-hover">
+        <div class="flex items-center gap-4"><div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center text-primary-600 text-xl"><i class="fas fa-phone"></i></div><div><h4 class="font-bold text-sm">الهاتف</h4><p class="text-slate-500 text-sm" dir="ltr">+966 50 000 0000</p><p class="text-slate-500 text-sm" dir="ltr">+966 11 000 0000</p></div></div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 card-hover">
+        <div class="flex items-center gap-4"><div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center text-primary-600 text-xl"><i class="fas fa-envelope"></i></div><div><h4 class="font-bold text-sm">البريد الإلكتروني</h4><p class="text-slate-500 text-sm">info@dr-fares-dental.com</p></div></div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 card-hover">
+        <div class="flex items-center gap-4"><div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center text-primary-600 text-xl"><i class="fas fa-clock"></i></div><div><h4 class="font-bold text-sm">ساعات العمل</h4><p class="text-slate-500 text-sm">سبت-أربعاء: 9ص-1م | 4م-9م</p><p class="text-slate-500 text-sm">خميس: 9ص-1م | جمعة: عطلة</p></div></div>
+      </div>
+      <a href="https://wa.me/966500000000" target="_blank" class="flex items-center justify-center gap-2 bg-wa hover:bg-green-600 text-white py-3 rounded-xl font-bold transition"><i class="fab fa-whatsapp text-xl"></i>تواصل عبر واتساب</a>
+    </div>
+    <!-- نموذج الاتصال -->
+    <div class="bg-white rounded-2xl shadow-sm p-8 border border-slate-100">
+      <h3 class="font-bold text-lg mb-6">أرسل لنا رسالة</h3>
+      <form id="contactForm" class="space-y-4">
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">الاسم</label><input type="text" required class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"></div>
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">البريد الإلكتروني</label><input type="email" required class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"></div>
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">رقم الهاتف</label><input type="tel" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"></div>
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">الموضوع</label><input type="text" required class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"></div>
+        <div><label class="block text-sm font-semibold text-slate-700 mb-1">الرسالة</label><textarea rows="4" required class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition resize-none"></textarea></div>
+        <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white py-3.5 rounded-xl font-bold transition"><i class="fas fa-paper-plane ml-2"></i>إرسال الرسالة</button>
+      </form>
+    </div>
+    <!-- الخريطة -->
+    <div class="rounded-2xl overflow-hidden shadow-sm border border-slate-100 h-[500px]">
+      <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=46.65%2C24.65%2C46.75%2C24.72&layer=mapnik" class="w-full h-full border-0" loading="lazy"></iframe>
+    </div>
+  </div>
+</div>
+</section>
+</div><!-- /page-contact -->
+
+</main>
+
+<!-- ===== الفوتر ===== -->
+<footer class="bg-slate-900 text-white pt-16 pb-6">
+<div class="max-w-7xl mx-auto px-4">
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+    <div>
+      <div class="flex items-center gap-2 mb-4"><div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center"><i class="fas fa-tooth text-white"></i></div><div><span class="font-bold text-sm block">عيادة الدكتور فارس</span><span class="text-xs text-slate-400">لطب الأسنان</span></div></div>
+      <p class="text-slate-400 text-sm leading-relaxed mb-4">نقدم أفضل خدمات طب الأسنان بتقنيات حديثة وفريق متخصص يهتم بابتسامتك.</p>
+      <div class="flex gap-3"><a href="#" class="w-9 h-9 bg-slate-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition text-sm"><i class="fab fa-twitter"></i></a><a href="#" class="w-9 h-9 bg-slate-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition text-sm"><i class="fab fa-instagram"></i></a><a href="#" class="w-9 h-9 bg-slate-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition text-sm"><i class="fab fa-snapchat-ghost"></i></a><a href="#" class="w-9 h-9 bg-slate-800 hover:bg-wa rounded-lg flex items-center justify-center transition text-sm"><i class="fab fa-whatsapp"></i></a></div>
+    </div>
+    <div>
+      <h4 class="font-bold mb-4 text-primary-400">خدماتنا</h4>
+      <ul class="space-y-2 text-sm text-slate-400">
+        <li><a href="#services" class="hover:text-white transition">زراعة الأسنان</a></li>
+        <li><a href="#services" class="hover:text-white transition">تقويم الأسنان</a></li>
+        <li><a href="#services" class="hover:text-white transition">تبييض الأسنان</a></li>
+        <li><a href="#services" class="hover:text-white transition">حشوات تجميلية</a></li>
+        <li><a href="#services" class="hover:text-white transition">جراحة الفم</a></li>
+        <li><a href="#services" class="hover:text-white transition">علاج الجذور</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-bold mb-4 text-primary-400">روابط سريعة</h4>
+      <ul class="space-y-2 text-sm text-slate-400">
+        <li><a href="#home" class="hover:text-white transition">الرئيسية</a></li>
+        <li><a href="#about" class="hover:text-white transition">من نحن</a></li>
+        <li><a href="#appointments" class="hover:text-white transition">الحجوزات</a></li>
+        <li><a href="#blog" class="hover:text-white transition">المدونة</a></li>
+        <li><a href="#contact" class="hover:text-white transition">اتصل بنا</a></li>
+        <li><a href="#admin-login" class="hover:text-white transition">لوحة التحكم</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-bold mb-4 text-primary-400">تواصل معنا</h4>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex items-start gap-2"><i class="fas fa-map-marker-alt text-primary-500 mt-1"></i>الرياض، حي الملقا، شارع الأمير سعد</li>
+        <li class="flex items-center gap-2"><i class="fas fa-phone text-primary-500"></i><span dir="ltr">+966 50 000 0000</span></li>
+        <li class="flex items-center gap-2"><i class="fas fa-envelope text-primary-500"></i>info@dr-fares-dental.com</li>
+      </ul>
+      <h4 class="font-bold mt-6 mb-2 text-primary-400">ساعات العمل</h4>
+      <ul class="space-y-1 text-sm text-slate-400">
+        <li>سبت-أربعاء: 9ص-1م | 4م-9م</li>
+        <li>خميس: 9ص-1م</li>
+        <li>جمعة: عطلة</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-slate-800 pt-6 text-center text-sm text-slate-500">جميع الحقوق محفوظة &copy; 2024 عيادة الدكتور فارس لطب الأسنان</div>
+</div>
+</footer>
+
+</div><!-- /frontend -->
+
+<!-- ==================== لوحة التحكم ==================== -->
+<div id="adminApp" style="display:none">
+
+<!-- شاشة تسجيل الدخول -->
+<div id="adminLogin" class="min-h-screen bg-gradient-to-br from-primary-800 to-primary-950 flex items-center justify-center p-4">
+<div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md">
+  <div class="text-center mb-8">
+    <div class="w-16 h-16 bg-primary-600 rounded-2xl flex items-center justify-center mx-auto mb-4"><i class="fas fa-tooth text-white text-2xl"></i></div>
+    <h2 class="text-2xl font-black text-slate-800">لوحة التحكم</h2>
+    <p class="text-slate-500 text-sm mt-1">عيادة الدكتور فارس لطب الأسنان</p>
+  </div>
+  <form id="loginForm" class="space-y-4">
+    <div><label class="block text-sm font-semibold text-slate-700 mb-1">اسم المستخدم</label><input type="text" id="loginUser" value="admin" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 outline-none transition"></div>
+    <div><label class="block text-sm font-semibold text-slate-700 mb-1">كلمة المرور</label><input type="password" id="loginPass" value="admin123" class="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary-500 outline-none transition"></div>
+    <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white py-3.5 rounded-xl font-bold transition">تسجيل الدخول</button>
+  </form>
+  <p class="text-center text-xs text-slate-400 mt-4">المستخدم: admin | كلمة المرور: admin123</p>
+</div>
+</div>
+
+<!-- لوحة التحكم الرئيسية -->
+<div id="adminMain" style="display:none" class="flex min-h-screen">
+<!-- الشريط الجانبي -->
+<aside id="adminSidebar" class="w-64 bg-white border-l border-slate-200 fixed top-0 bottom-0 right-0 z-30 flex flex-col transition-transform duration-300">
+  <div class="p-5 border-b border-slate-100">
+    <div class="flex items-center gap-2"><div class="w-9 h-9 bg-primary-600 rounded-lg flex items-center justify-center"><i class="fas fa-tooth text-white text-sm"></i></div><div><span class="font-bold text-xs block text-slate-800">لوحة التحكم</span><span class="text-[10px] text-slate-400">عيادة د. فارس</span></div></div>
+  </div>
+  <nav class="flex-1 py-4 overflow-y-auto">
+    <a href="#" class="sidebar-link active flex items-center gap-3 px-5 py-3 text-sm" data-admin="dashboard"><i class="fas fa-th-large w-5 text-center"></i>لوحة المعلومات</a>
+    <a href="#" class="sidebar-link flex items-center gap-3 px-5 py-3 text-sm text-slate-600" data-admin="patients"><i class="fas fa-users w-5 text-center"></i>المرضى</a>
+    <a href="#" class="sidebar-link flex items-center gap-3 px-5 py-3 text-sm text-slate-600" data-admin="appointments"><i class="fas fa-calendar-alt w-5 text-center"></i>الحجوزات</a>
+    <a href="#" class="sidebar-link flex items-center gap-3 px-5 py-3 text-sm text-slate-600" data-admin="services"><i class="fas fa-tooth w-5 text-center"></i>الخدمات</a>
+    <a href="#" class="sidebar-link flex items-center gap-3 px-5 py-3 text-sm text-slate-600" data-admin="blogAdmin"><i class="fas fa-blog w-5 text-center"></i>المقالات</a>
+    <a href="#" class="sidebar-link flex items-center gap-3 px-5 py-3 text-sm text-slate-600" data-admin="whatsapp"><i class="fab fa-whatsapp w-5 text-center"></i>واتساب</a>
+    <a href="#" class="sidebar-link flex items-center gap-3 px-5 py-3 text-sm text-slate-600" data-admin="settings"><i class="fas fa-cog w-5 text-center"></i>الإعدادات</a>
+  </nav>
+  <div class="p-4 border-t border-slate-100">
+    <button onclick="adminLogout()" class="w-full flex items-center gap-2 text-sm text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition"><i class="fas fa-sign-out-alt w-5 text-center"></i>تسجيل الخروج</button>
+    <button onclick="goToFrontend()" class="w-full flex items-center gap-2 text-sm text-slate-500 hover:bg-slate-50 px-3 py-2 rounded-lg transition mt-1"><i class="fas fa-globe w-5 text-center"></i>الموقع الرئيسي</button>
+  </div>
+</aside>
+<!-- المحتوى -->
+<div class="flex-1 mr-64 bg-slate-50">
+  <!-- الهيدر العلوي -->
+  <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <button id="sidebarToggle" class="lg:hidden text-slate-600 text-xl"><i class="fas fa-bars"></i></button>
+      <h2 class="font-bold text-lg" id="adminPageTitle">لوحة المعلومات</h2>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="relative"><i class="fas fa-bell text-slate-400 text-lg cursor-pointer hover:text-primary-600 transition"></i><span class="absolute -top-1 -left-1 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">3</span></div>
+      <div class="flex items-center gap-2"><div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center text-primary-600 text-sm font-bold">م</div><span class="text-sm font-medium hidden sm:block">المدير</span></div>
+    </div>
+  </header>
+
+  <div class="p-6">
+
+  <!-- ===== لوحة المعلومات ===== -->
+  <div id="sec-dashboard" class="admin-section active">
+    <!-- بطاقات KPI -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8" id="kpiCards"></div>
+    <!-- الرسوم البيانية -->
+    <div class="grid lg:grid-cols-3 gap-6 mb-8">
+      <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-100"><h3 class="font-bold mb-4">حركة الحجوزات - الشهر الحالي</h3><canvas id="aptChart" height="120"></canvas></div>
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100"><h3 class="font-bold mb-4">الخدمات الأكثر طلباً</h3><canvas id="svcChart" height="200"></canvas></div>
+    </div>
+    <!-- الحجوزات القادمة -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold">الحجوزات القادمة</h3><span class="text-sm text-slate-400" id="upcomingCount"></span></div>
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500"><tr><th class="text-right px-6 py-3 font-semibold">المريض</th><th class="text-right px-6 py-3 font-semibold">الخدمة</th><th class="text-right px-6 py-3 font-semibold">التاريخ</th><th class="text-right px-6 py-3 font-semibold">الوقت</th><th class="text-right px-6 py-3 font-semibold">الحالة</th><th class="text-center px-6 py-3 font-semibold">إجراءات</th></tr></thead><tbody id="upcomingTable"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ===== إدارة المرضى ===== -->
+  <div id="sec-patients" class="admin-section">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="relative"><i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input type="text" id="patientSearch" placeholder="بحث بالاسم أو الهاتف..." class="border border-slate-200 rounded-xl pr-10 pl-4 py-2.5 text-sm w-64 focus:ring-2 focus:ring-primary-500 outline-none transition"></div>
+        <button onclick="openAddPatient()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition"><i class="fas fa-plus ml-1"></i>إضافة مريض</button>
+      </div>
+      <button onclick="exportData('patients')" class="border border-slate-200 hover:bg-slate-50 text-slate-600 px-4 py-2.5 rounded-xl text-sm transition"><i class="fas fa-file-export ml-1"></i>تصدير</button>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500"><tr><th class="text-right px-6 py-3 font-semibold">#</th><th class="text-right px-6 py-3 font-semibold">الاسم</th><th class="text-right px-6 py-3 font-semibold">الهاتف</th><th class="text-right px-6 py-3 font-semibold">البريد</th><th class="text-right px-6 py-3 font-semibold">تاريخ التسجيل</th><th class="text-center px-6 py-3 font-semibold">إجراءات</th></tr></thead><tbody id="patientsTable"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ===== إدارة الحجوزات ===== -->
+  <div id="sec-appointments" class="admin-section">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3">
+        <button onclick="setAptView('table')" id="aptTableViewBtn" class="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"><i class="fas fa-list ml-1"></i>جدول</button>
+        <button onclick="setAptView('calendar')" id="aptCalViewBtn" class="bg-slate-100 text-slate-600 px-4 py-2 rounded-lg text-sm font-semibold transition"><i class="fas fa-calendar ml-1"></i>تقويم</button>
+        <button onclick="openAddAppointment()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-xl text-sm font-semibold transition"><i class="fas fa-plus ml-1"></i>إضافة حجز</button>
+      </div>
+      <select id="aptFilter" onchange="renderAppointments()" class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+        <option value="all">جميع الحالات</option><option value="waiting">قيد الانتظار</option><option value="confirmed">مؤكد</option><option value="done">مكتمل</option><option value="cancelled">ملغي</option><option value="rescheduled">أعيد جدولته</option>
+      </select>
+    </div>
+    <!-- عرض جدول -->
+    <div id="aptTableView" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500"><tr><th class="text-right px-4 py-3 font-semibold">#</th><th class="text-right px-4 py-3 font-semibold">المريض</th><th class="text-right px-4 py-3 font-semibold">الهاتف</th><th class="text-right px-4 py-3 font-semibold">الخدمة</th><th class="text-right px-4 py-3 font-semibold">التاريخ</th><th class="text-right px-4 py-3 font-semibold">الوقت</th><th class="text-right px-4 py-3 font-semibold">الحالة</th><th class="text-center px-4 py-3 font-semibold">إجراءات</th></tr></thead><tbody id="appointmentsTable"></tbody></table></div>
+    </div>
+    <!-- عرض تقويم -->
+    <div id="aptCalView" style="display:none" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+      <div class="flex items-center justify-between mb-6">
+        <button onclick="calPrev()" class="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition"><i class="fas fa-chevron-right"></i></button>
+        <h3 class="font-bold text-lg" id="calTitle"></h3>
+        <button onclick="calNext()" class="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition"><i class="fas fa-chevron-left"></i></button>
+      </div>
+      <div class="grid grid-cols-7 gap-1 mb-2 text-center text-xs font-semibold text-slate-500"><div>سبت</div><div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div class="text-red-400">جمعة</div></div>
+      <div class="grid grid-cols-7 gap-1" id="calGrid"></div>
+      <div id="calDayDetails" class="mt-4 hidden"></div>
+    </div>
+  </div>
+
+  <!-- ===== إدارة الخدمات ===== -->
+  <div id="sec-services" class="admin-section">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="font-bold">إدارة الخدمات</h3>
+      <button onclick="openAddService()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition"><i class="fas fa-plus ml-1"></i>إضافة خدمة</button>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" id="adminServicesGrid"></div>
+  </div>
+
+  <!-- ===== إدارة المقالات ===== -->
+  <div id="sec-blogAdmin" class="admin-section">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="font-bold">إدارة المقالات</h3>
+      <button onclick="openAddArticle()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition"><i class="fas fa-plus ml-1"></i>إضافة مقال</button>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500"><tr><th class="text-right px-6 py-3 font-semibold">العنوان</th><th class="text-right px-6 py-3 font-semibold">التصنيف</th><th class="text-right px-6 py-3 font-semibold">التاريخ</th><th class="text-right px-6 py-3 font-semibold">الحالة</th><th class="text-center px-6 py-3 font-semibold">إجراءات</th></tr></thead><tbody id="articlesTable"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ===== واتساب ===== -->
+  <div id="sec-whatsapp" class="admin-section">
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- المحادثات -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-5 border-b border-slate-100"><h3 class="font-bold"><i class="fab fa-whatsapp text-wa ml-2"></i>المحادثات</h3></div>
+        <div class="divide-y divide-slate-50 max-h-96 overflow-y-auto" id="waChatsList"></div>
+      </div>
+      <!-- القوالب -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between"><h3 class="font-bold">قوالب الرسائل</h3><button onclick="openAddTemplate()" class="text-primary-600 text-sm font-semibold hover:text-primary-700"><i class="fas fa-plus ml-1"></i>إضافة قالب</button></div>
+        <div class="divide-y divide-slate-50" id="waTemplatesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== الإعدادات ===== -->
+  <div id="sec-settings" class="admin-section">
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+        <h3 class="font-bold mb-5"><i class="fas fa-clinic-medical text-primary-500 ml-2"></i>معلومات العيادة</h3>
+        <form id="clinicForm" class="space-y-4">
+          <div><label class="block text-sm font-semibold mb-1">اسم العيادة</label><input type="text" id="setClinicName" value="عيادة الدكتور فارس لطب الأسنان" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none transition"></div>
+          <div><label class="block text-sm font-semibold mb-1">الهاتف</label><input type="text" id="setClinicPhone" value="+966 50 000 0000" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none transition"></div>
+          <div><label class="block text-sm font-semibold mb-1">البريد الإلكتروني</label><input type="email" id="setClinicEmail" value="info@dr-fares-dental.com" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none transition"></div>
+          <div><label class="block text-sm font-semibold mb-1">العنوان</label><textarea id="setClinicAddr" rows="2" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none transition resize-none">الرياض، حي الملقا، شارع الأمير سعد بن عبدالرحمن</textarea></div>
+          <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">حفظ التغييرات</button>
+        </form>
+      </div>
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+          <h3 class="font-bold mb-5"><i class="fab fa-whatsapp text-wa ml-2"></i>إعدادات واتساب</h3>
+          <form id="waSettingsForm" class="space-y-4">
+            <div><label class="block text-sm font-semibold mb-1">رقم واتساب العيادة</label><input type="text" id="setWaNumb" value="966500000000" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none transition" dir="ltr"></div>
+            <div><label class="block text-sm font-semibold mb-1">رسالة الترحيب التلقائية</label><textarea id="setWaWelcome" rows="2" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none transition resize-none">أهلاً بك في عيادة الدكتور فارس لطب الأسنان! كيف يمكننا مساعدتك؟</textarea></div>
+            <div><label class="block text-sm font-semibold mb-1">رسالة تأكيد الحجز</label><textarea id="setWaConfirm" rows="3" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none transition resize-none">شكراً لك {اسم المريض} على حجز موعدك في عيادة الدكتور فارس.
+تفاصيل الحجز:
+- الخدمة: {الخدمة}
+- التاريخ: {التاريخ}
+- الوقت: {الوقت}
+ننتظرك في موعدك، ابتسامتك تهمنا</textarea></div>
+            <button type="submit" class="bg-wa hover:bg-green-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">حفظ إعدادات واتساب</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+          <h3 class="font-bold mb-5"><i class="fas fa-bell text-primary-500 ml-2"></i>إعدادات الإشعارات</h3>
+          <div class="space-y-3">
+            <label class="flex items-center justify-between cursor-pointer"><span class="text-sm">إشعارات البريد الإلكتروني</span><input type="checkbox" checked class="w-10 h-5 rounded-full appearance-none bg-slate-200 checked:bg-primary-600 relative cursor-pointer transition before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:right-0.5 checked:before:right-5 before:transition-all before:shadow"></label>
+            <label class="flex items-center justify-between cursor-pointer"><span class="text-sm">إشعارات واتساب</span><input type="checkbox" checked class="w-10 h-5 rounded-full appearance-none bg-slate-200 checked:bg-primary-600 relative cursor-pointer transition before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:right-0.5 checked:before:right-5 before:transition-all before:shadow"></label>
+            <label class="flex items-center justify-between cursor-pointer"><span class="text-sm">تذكيرات المواعيد اليومية</span><input type="checkbox" checked class="w-10 h-5 rounded-full appearance-none bg-slate-200 checked:bg-primary-600 relative cursor-pointer transition before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:right-0.5 checked:before:right-5 before:transition-all before:shadow"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /p-6 -->
+</div><!-- /flex-1 -->
+</div><!-- /adminMain -->
+
+</div><!-- /adminApp -->
+
+<script>
+// ============================================================
+// البيانات
+// ============================================================
+const SERVICES = [
+  {id:1,name:'زراعة الأسنان',icon:'fas fa-tooth',desc:'استبدال الأسنان المفقودة بجذور صناعية متينة تبدو طبيعية تماماً وتدوم مدى الحياة',details:'تعتبر زراعة الأسنان من أحدث وأفضل الحلول لتعويض الأسنان المفقودة. نستخدم غرسات من التيتانيوم عالي الجودة تُزرع في عظم الفك لتشكيل قاعدة متينة للتاج الاصطناعي.',steps:['الفحص والتخطيط باستخدام الأشعة ثلاثية الأبعاد','زرع الغرسة في عظم الفك','فترة الالتحام (3-6 أشهر)','تركيب التاج النهائي'],faq:[{q:'هل زراعة الأسنان مؤلمة؟',a:'تتم تحت تخدير موضعي ولا يشعر المريض بأي ألم أثناء العملية'},{q:'كم تستغرق فترة التعافي؟',a:'عادة من 3 إلى 7 أيام للتعافي الأولي، والالتحام الكامل يستغرق 3-6 أشهر'}]},
+  {id:2,name:'تقويم الأسنان',icon:'fas fa-teeth',desc:'تصحيح اصطفاف الأسنان والمضغ باستخدام أحدث أنظمة التقويم المعدنية والشفافة',details:'نقدم حلول تقويم متعددة تشمل التقويم المعدني التقليدي، التقويم الشفاف (Invisalign)، والتقويم اللساني.',steps:['الفحص والتشخيص','صنع التصميم الثلاثي الأبعاد','تركيب التقويم','متابعة دورية كل 4-6 أسابيع','إزالة التقويم وتركيب المثبت'],faq:[{q:'كم تستغرق مدة التقويم؟',a:'تتراوح بين 12 إلى 24 شهراً حسب حالة الأسنان'}]},
+  {id:3,name:'تبييض الأسنان',icon:'fas fa-star',desc:'الحصول على ابتسامة بيضاء ناصعة باستخدام تقنيات التبييض الآمنة والفعّالة',details:'نوفر تبييض العيادة بالليزر وتبييض المنزل باستخدام أطباق مخصصة مع جل تبييض آمن.',steps:['تنظيف الأسنان أولاً','تطبيق مادة الحماية على اللثة','وضع جل التبييض','تفعيل بالليزر (في العيادة)','نتائج فورية تصل إلى 8 درجات أفتح'],faq:[{q:'هل التبييض يؤذي الأسنان؟',a:'لا، التقنيات الحديثة آمنة تماماً ولا تسبب أي ضرر لمينا الأسنان'}]},
+  {id:4,name:'حشوات تجميلية',icon:'fas fa-paint-brush',desc:'إصلاح التسوس والكسور بحشوات مقاومة بلون مطابق للسن الطبيعي',details:'نستخدم حشوات الكومبوزيت عالية الجودة التي تتطابق مع لون الأسنان الطبيعي وتتحمل قوى المضغ.',steps:['إزالة الجزء المتضرر','تنظيف وتعقيم التجويف','وضع الحشوة طبقة بطبقة','تشكيل وتلميع الحشوة'],faq:[]},
+  {id:5,name:'جراحة الفم',icon:'fas fa-cut',desc:'خلع الأسنان المتضررة وجراحة اللثة والعظام باستخدام تقنيات جراحية متقدمة',details:'نPerform extractions, wisdom teeth surgery, and bone grafting with minimally invasive techniques.',steps:[],faq:[]},
+  {id:6,name:'علاج الجذور',icon:'fas fa-syringe',desc:'حفظ الأسنان المصابة بالتهاب الجذور باستخدام تقنيات العلاج الحديثة',details:'علاج قنوات الجذور لإزالة التهاب الأنسجة الداخلية وحفظ السن من الخلع.',steps:[],faq:[]},
+  {id:7,name:'العناية بالأطفال',icon:'fas fa-child',desc:'رعاية أسنان الأطفال في بيئة مريحة ومحببة تجعل الزيارة تجربة ممتعة',details:'نوفر علاج تسوس الأسنان اللبنية، فلورايد، sealants، وتوجيهات غذائية.',steps:[],faq:[]},
+  {id:8,name:'اللثة والأنسجة',icon:'fas fa-hand-holding-medical',desc:'علاج أمراض اللثة والتجميل اللثوي لتحسين صحة وجمال ابتسامتك',details:'علاج التهاب اللثة، تراجع اللثة، وتجميل اللثة بتقنيات حديثة.',steps:[],faq:[]}
+];
+
+const TEAM = [
+  {name:'د. فارس العتيبي',role:'استشاري الأسنان التجميلي',img:'https://picsum.photos/seed/doc1/300/300.jpg'},
+  {name:'د. سارة الأحمد',role:'أخصائية تقويم الأسنان',img:'https://picsum.photos/seed/doc2/300/300.jpg'},
+  {name:'د. خالد المنصور',role:'أخصائي جراحة الفم',img:'https://picsum.photos/seed/doc3/300/300.jpg'},
+  {name:'د. نورة القحطاني',role:'أخصائية أسنان الأطفال',img:'https://picsum.photos/seed/doc4/300/300.jpg'}
+];
+
+const TESTIMONIALS = [
+  {name:'محمد العبدالله',text:'تجربة رائعة جداً! الدكتور فارس محترف ومراعي لألم المريض. أنصح الجميع بزيارة العيادة.',rating:5,img:'https://picsum.photos/seed/p1/100/100.jpg'},
+  {name:'فاطمة السالم',text:'بتقويم الأسنان الشفاف، حصلت على نتائج مذهلة خلال سنة فقط. شكراً للفريق المميز.',rating:5,img:'https://picsum.photos/seed/p2/100/100.jpg'},
+  {name:'عبدالرحمن الحربي',text:'زراعة الأسنان كانت تجربة أسهل مما توقعت. النتيجة طبيعية جداً ومريحة.',rating:4,img:'https://picsum.photos/seed/p3/100/100.jpg'},
+  {name:'لمى الشمري',text:'بيئة العيادة نظيفة ومريحة. طاقم العمل متعاون جداً من الاستقبال حتى الطبيب.',rating:5,img:'https://picsum.photos/seed/p4/100/100.jpg'},
+  {name:'أحمد الغامدي',text:'تبييض الأسنان بالليزر أعطاني نتيجة فورية مذهلة. ابتسامتي تغيرت تماماً!',rating:5,img:'https://picsum.photos/seed/p5/100/100.jpg'},
+  {name:'نوف الدوسري',text:'ابنتي كانت خائفة من طبيب الأسنان لكن د. نورة استطاعت كسب ثقتها بسرعة.',rating:5,img:'https://picsum.photos/seed/p6/100/100.jpg'}
+];
+
+let BLOGS = [
+  {id:1,title:'أهمية الفحص الدوري لأسنانك',cat:'نصائح عامة',date:'2024-12-01',summary:'تعرف على لماذا يجب زيارة طبيب الأسنان كل 6 أشهر وما الذي يتضمنه الفحص الدوري.',content:'<p>يُنصح بزيارة طبيب الأسنان بشكل دوري كل 6 أشهر للحفاظ على صحة الفم والأسنان. خلال الفحص الدوري، يقوم الطبيب بفحص شامل يشمل:</p><ul><li>فحص الأسنان للكشف عن التسوس</li><li>فحص اللثة للكشف عن أي التهابات</li><li>فحص الأنسجة الرخوة داخل الفم</li><li>الأشعة السنية عند الحاجة</li><li>تنظيف الأسنان الاحترافي لإزالة الجير والتصبغات</li></ul><p>الاكتشاف المبكر للمشاكل يسهل العلاج ويقلل التكلفة بشكل كبير.</p>',published:true},
+  {id:2,title:'دليلك الشامل لتقويم الأسنان الشفاف',cat:'تقويم',date:'2024-11-15',summary:'كل ما تحتاج معرفته عن التقويم الشفاف Invisaign ومميزاته مقارنة بالتقويم التقليدي.',content:'<p>التقويم الشفاف هو بديل حديث للتقويم المعدني التقليدي. يتميز بعدة مزايا:</p><p><strong>المميزات:</strong></p><ul><li>شكل جمالي - شبه غير مرئي</li><li>يمكن إزالته أثناء الأكل والتنظيف</li><li>راحة أكبر مقارنة بالتقويم المعدني</li><li>عدم وجود أسلاك أو أطواق معدنية</li></ul>',published:true},
+  {id:3,title:'كيف تحمي أسنان طفلك من التسوس',cat:'أطفال',date:'2024-11-01',summary:'نصائح عملية للأمهات لحماية أسنان الأطفال منذ الأسنان اللبنية وحتى الدائمة.',content:'<p>حماية أسنان الأطفال تبدأ منذ ظهور أول سن. إليك أهم النصائح:</p><ul><li>تنظيف الأسنان بفرشاة ناعمة بمجرد ظهور أول سن</li><li>تجنب إرضاع الطفل أثناء النوم</li><li>تقليل الحلويات والمشروبات السكرية</li><li>زيارة طبيب الأسنان عند بلوغ السنة الأولى</li><li>استخدام الفلورايد حسب توصيات الطبيب</li></ul>',published:true},
+  {id:4,title:'الحقيقة عن زراعة الأسنان',cat:'زراعة',date:'2024-10-20',summary:'معلومات دقيقة عن زراعة الأسنان: العملية، المدة، التكلفة، والمتطلبات.',content:'<p>زراعة الأسنان هي الحل الأفضل لتعويض الأسنان المفقودة. إليك ما تحتاج معرفته:</p><p>العملية تتضمن زرع غرسة من التيتانيوم في عظم الفك، ثم تركيب تاج اصطناعي بعد فترة الالتحام.</p>',published:false}
+];
+
+// بيانات المرضى (محاكاة)
+let patients = [
+  {id:1,name:'محمد العبدالله',phone:'0551234567',email:'mohammed@email.com',date:'2024-10-01',notes:'حساسية من البنسلين'},
+  {id:2,name:'فاطمة السالم',phone:'0559876543',email:'fatima@email.com',date:'2024-10-05',notes:''},
+  {id:3,name:'عبدالرحمن الحربي',phone:'0553456789',email:'abdulrahman@email.com',date:'2024-10-12',notes:'مريض ضغط'},
+  {id:4,name:'لمى الشمري',phone:'0557654321',email:'lama@email.com',date:'2024-10-18',notes:''},
+  {id:5,name:'أحمد الغامدي',phone:'0552345678',email:'ahmed@email.com',date:'2024-11-01',notes:''},
+  {id:6,name:'نوف الدوسري',phone:'0558765432',email:'noura@email.com',date:'2024-11-10',notes:'طفل عمره 8 سنوات'},
+  {id:7,name:'سعد القحطاني',phone:'0555678901',email:'saad@email.com',date:'2024-11-15',notes:''},
+  {id:8,name:'هند المالكي',phone:'0554321098',email:'hind@email.com',date:'2024-12-01',notes:'خائفة من الحقن'}
+];
+
+// بيانات الحجوزات (محاكاة)
+const today = new Date();
+function fmt(d){return d.toISOString().split('T')[0]}
+function addDays(d,n){let r=new Date(d);r.setDate(r.getDate()+n);return r}
+let appointments = [
+  {id:1,patientId:1,serviceId:1,date:fmt(addDays(today,1)),time:'10:00 ص',status:'confirmed',notes:'',created:fmt(addDays(today,-2))},
+  {id:2,patientId:2,serviceId:2,date:fmt(addDays(today,1)),time:'11:00 ص',status:'confirmed',notes:'',created:fmt(addDays(today,-1))},
+  {id:3,patientId:3,serviceId:3,date:fmt(addDays(today,2)),time:'09:30 ص',status:'waiting',notes:'',created:fmt(today)},
+  {id:4,patientId:4,serviceId:4,date:fmt(addDays(today,2)),time:'04:30 م',status:'waiting',notes:'',created:fmt(today)},
+  {id:5,patientId:5,serviceId:5,date:fmt(addDays(today,3)),time:'05:00 م',status:'confirmed',notes:'',created:fmt(addDays(today,-3))},
+  {id:6,patientId:6,serviceId:7,date:fmt(addDays(today,3)),time:'10:30 ص',status:'waiting',notes:'مرفق ولي الأمر',created:fmt(today)},
+  {id:7,patientId:7,serviceId:8,date:fmt(addDays(today,-1)),time:'09:00 ص',status:'done',notes:'',created:fmt(addDays(today,-5))},
+  {id:8,patientId:8,serviceId:1,date:fmt(addDays(today,-3)),time:'11:30 ص',status:'cancelled',notes:'المريضة طلبت الإلغاء',created:fmt(addDays(today,-7))},
+  {id:9,patientId:1,serviceId:6,date:fmt(addDays(today,5)),time:'04:00 م',status:'waiting',notes:'',created:fmt(today)},
+  {id:10,patientId:3,serviceId:2,date:fmt(addDays(today,7)),time:'10:00 ص',status:'confirmed',notes:'متابعة تقويم',created:fmt(addDays(today,-1))}
+];
+
+// قوالب واتساب
+let waTemplates = [
+  {id:1,name:'تأكيد الحجز',text:'شكراً لك {اسم المريض} على حجز موعدك في عيادة الدكتور فارس.\nتفاصيل الحجز:\n- الخدمة: {الخدمة}\n- التاريخ: {التاريخ}\n- الوقت: {الوقت}\n- رقم العيادة: {رقم الهاتف}\nننتظرك في موعدك، ابتسامتك تهمنا'},
+  {id:2,name:'تذكير الموعد',text:'تذكير بموعدك غداً في عيادة الدكتور فارس:\n{التاريخ} الساعة {الوقت}\nخدمة: {الخدمة}\nيرجى التأكيد بالرد على هذه الرسالة\nأو الاتصال بنا للإلغاء أو التعديل.'},
+  {id:3,name:'إلغاء الحجز',text:'عذراً، تم إلغاء حجزك بتاريخ {التاريخ} الساعة {الوقت}.\nيمكنك إعادة الحجز في أي وقت عبر الاتصال بنا أو واتساب.'},
+  {id:4,name:'استقبال المريض',text:'أهلاً بك {اسم المريض} في عيادة الدكتور فارس!\nنحن في انتظارك، يرجى التوجه إلى الاستقبال.\nمعنا اليوم: {الخدمة}\nطبيبك المعالج: الدكتور {اسم الطبيب}'}
+];
+
+// محادثات واتساب (محاكاة)
+let waChats = [
+  {id:1,name:'محمد العبدالله',phone:'0551234567',lastMsg:'تم تأكيد الموعد، شكراً لكم',time:'10:30 ص',status:'new'},
+  {id:2,name:'فاطمة السالم',phone:'0559876543',lastMsg:'متى موعد المتابعة القادم؟',time:'09:15 ص',status:'processing'},
+  {id:3,name:'أحمد الغامدي',phone:'0552345678',lastMsg:'أريد تغيير موعدي إلى الأسبوع القادم',time:'أمس',status:'new'},
+  {id:4,name:'هند المالكي',phone:'0554321098',lastMsg:'شكراً على التوضيح',time:'أمس',status:'done'}
+];
+
+// ============================================================
+// متغيرات عامة
+// ============================================================
+let currentPage = 'home';
+let currentAdmin = 'dashboard';
+let calMonth = today.getMonth();
+let calYear = today.getFullYear();
+let chartInstances = {};
+let nextPatientId = 9;
+let nextAptId = 11;
+let nextBlogId = 5;
+
+// ============================================================
+// أدوات مساعدة
+// ============================================================
+function toast(msg, type='success'){
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  const icons = {success:'fa-check-circle',error:'fa-times-circle',info:'fa-info-circle'};
+  t.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-100%)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300)},3500);
+}
+
+function openModal(html){
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+
+function getPatient(id){return patients.find(p=>p.id===id)}
+function getService(id){return SERVICES.find(s=>s.id===id)}
+function statusBadge(s){
+  const m={waiting:['قيد الانتظار','badge-wait'],confirmed:['مؤكد','badge-confirm'],done:['مكتمل','badge-done'],cancelled:['ملغي','badge-cancel'],rescheduled:['أعيد جدولته','badge-resched']};
+  const [t,c]=m[s]||['غير معروف','badge-wait'];
+  return `<span class="badge ${c}">${t}</span>`;
+}
+function stars(n){return Array(5).fill(0).map((_,i)=>`<i class="fas fa-star ${i<n?'text-amber-400':'text-slate-200'} text-sm"></i>`).join('')}
+
+// ============================================================
+// التوجيه - الواجهة الأمامية
+// ============================================================
+function navigateTo(page){
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('[data-nav]').forEach(l=>{
+    l.classList.toggle('active', l.getAttribute('href')==='#'+page);
+  });
+  document.getElementById('mobileMenu').classList.add('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  // تحريك الأرقام عند الدخول للرئيسية
+  if(page==='home') animateCounters();
+}
+
+document.querySelectorAll('[data-nav]').forEach(l=>l.addEventListener('click',e=>{
+  e.preventDefault();
+  const p = l.getAttribute('href').replace('#','');
+  if(p==='admin-login'){showAdmin();return}
+  navigateTo(p);
+}));
+
+document.getElementById('mobileMenuBtn').addEventListener('click',()=>{
+  document.getElementById('mobileMenu').classList.toggle('hidden');
+});
+
+// ============================================================
+// تحريك الأرقام
+// ============================================================
+function animateCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target = +el.dataset.count;
+    let current = 0;
+    const step = Math.ceil(target/60);
+    const timer = setInterval(()=>{
+      current += step;
+      if(current >= target){current=target;clearInterval(timer)}
+      el.textContent = current.toLocaleString('ar-SA');
+    },30);
+  });
+}
+
+// ============================================================
+// بناء الصفحات الأمامية
+// ============================================================
+function buildFrontend(){
+  // بطاقات الخدمات الرئيسية (4 فقط)
+  const hsg = document.getElementById('homeServicesGrid');
+  hsg.innerHTML = SERVICES.slice(0,4).map(s=>`
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 card-hover cursor-pointer" onclick="showServiceDetail(${s.id})">
+      <div class="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-600 text-2xl mb-4"><i class="${s.icon}"></i></div>
+      <h3 class="font-bold text-lg mb-2">${s.name}</h3>
+      <p class="text-slate-500 text-sm leading-relaxed">${s.desc}</p>
+      <span class="inline-block mt-4 text-primary-600 text-sm font-semibold hover:text-primary-700">المزيد <i class="fas fa-arrow-left mr-1 text-xs"></i></span>
+    </div>
+  `).join('');
+
+  // جميع الخدمات
+  const asg = document.getElementById('allServicesGrid');
+  asg.innerHTML = SERVICES.map(s=>`
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 card-hover cursor-pointer" onclick="showServiceDetail(${s.id})">
+      <div class="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-600 text-2xl mb-4"><i class="${s.icon}"></i></div>
+      <h3 class="font-bold text-lg mb-2">${s.name}</h3>
+      <p class="text-slate-500 text-sm leading-relaxed">${s.desc}</p>
+      <span class="inline-block mt-4 text-primary-600 text-sm font-semibold">تفاصيل الخدمة <i class="fas fa-arrow-left mr-1 text-xs"></i></span>
+    </div>
+  `).join('');
+
+  // آراء المرضى
+  const tg = document.getElementById('testimonialsGrid');
+  tg.innerHTML = TESTIMONIALS.slice(0,3).map(t=>`
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 card-hover">
+      <div class="flex items-center gap-1 mb-3">${stars(t.rating)}</div>
+      <p class="text-slate-600 text-sm leading-relaxed mb-4">"${t.text}"</p>
+      <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full overflow-hidden"><img src="${t.img}" class="w-full h-full object-cover"></div><span class="font-semibold text-sm">${t.name}</span></div>
+    </div>
+  `).join('');
+
+  // فريق العمل
+  const tm = document.getElementById('teamGrid');
+  tm.innerHTML = TEAM.map(t=>`
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 text-center card-hover">
+      <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 shadow-md"><img src="${t.img}" class="w-full h-full object-cover"></div>
+      <h4 class="font-bold">${t.name}</h4>
+      <p class="text-primary-600 text-sm">${t.role}</p>
+    </div>
+  `).join('');
+
+  // المدونة
+  const bg = document.getElementById('blogGrid');
+  bg.innerHTML = BLOGS.filter(b=>b.published).map(b=>`
+    <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 card-hover cursor-pointer" onclick="showBlogDetail(${b.id})">
+      <div class="h-48 bg-gradient-to-br from-primary-100 to-primary-200 flex items-center justify-center"><i class="fas fa-newspaper text-4xl text-primary-400"></i></div>
+      <div class="p-5">
+        <span class="text-xs text-primary-600 font-semibold bg-primary-50 px-2 py-0.5 rounded-full">${b.cat}</span>
+        <h3 class="font-bold mt-3 mb-2 leading-snug">${b.title}</h3>
+        <p class="text-slate-500 text-sm leading-relaxed mb-3">${b.summary}</p>
+        <div class="flex items-center justify-between text-xs text-slate-400"><span><i class="far fa-calendar ml-1"></i>${b.date}</span><span class="text-primary-600 font-semibold">اقرأ المزيد</span></div>
+      </div>
+    </div>
+  `).join('');
+
+  // قائمة الخدمات في نموذج الحجز
+  const sel = document.getElementById('bkService');
+  sel.innerHTML = '<option value="">اختر الخدمة</option>' + SERVICES.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+
+  // تعيين التاريخ الأدنى للحجز
+  document.getElementById('bkDate').min = fmt(today);
+}
+
+// تفاصيل الخدمة
+function showServiceDetail(id){
+  const s = getService(id);
+  if(!s) return;
+  let stepsHtml = '';
+  if(s.steps && s.steps.length){
+    stepsHtml = `<div class="mt-6"><h4 class="font-bold mb-3">خطوات العلاج</h4><ol class="space-y-2">${s.steps.map((st,i)=>`<li class="flex items-start gap-3"><span class="w-7 h-7 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center text-sm font-bold shrink-0">${i+1}</span><span class="text-slate-600 text-sm pt-0.5">${st}</span></li>`).join('')}</ol></div>`;
+  }
+  let faqHtml = '';
+  if(s.faq && s.faq.length){
+    faqHtml = `<div class="mt-6"><h4 class="font-bold mb-3">الأسئلة الشائعة</h4><div class="space-y-3">${s.faq.map(f=>`<div class="bg-slate-50 rounded-xl p-4"><p class="font-semibold text-sm text-slate-800 mb-1">${f.q}</p><p class="text-sm text-slate-600">${f.a}</p></div>`).join('')}</div></div>`;
+  }
+  openModal(`
+    <div class="p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3"><div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center text-primary-600 text-xl"><i class="${s.icon}"></i></div><h3 class="text-xl font-bold">${s.name}</h3></div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fas fa-times"></i></button>
+      </div>
+      <p class="text-slate-600 leading-relaxed mb-4">${s.details}</p>
+      ${stepsHtml}${faqHtml}
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#appointments" onclick="closeModal();navigateTo('appointments')" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-full font-semibold text-sm transition"><i class="fab fa-whatsapp ml-2"></i>احجز هذه الخدمة</a>
+        <a href="https://wa.me/966500000000?text=أريد الاستفسار عن خدمة ${s.name}" target="_blank" class="bg-wa hover:bg-green-600 text-white px-6 py-3 rounded-full font-semibold text-sm transition"><i class="fab fa-whatsapp ml-2"></i>استفسار عبر واتساب</a>
+      </div>
+    </div>
+  `);
+}
+
+// تفاصيل المقال
+function showBlogDetail(id){
+  const b = BLOGS.find(x=>x.id===id);
+  if(!b) return;
+  openModal(`
+    <div class="p-8">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xs text-primary-600 font-semibold bg-primary-50 px-3 py-1 rounded-full">${b.cat}</span>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fas fa-times"></i></button>
+      </div>
+      <h2 class="text-2xl font-black mb-2">${b.title}</h2>
+      <p class="text-slate-400 text-sm mb-6"><i class="far fa-calendar ml-1"></i>${b.date} | كتبه فريق العيادة</p>
+      <div class="prose prose-sm text-slate-600 leading-relaxed">${b.content}</div>
+      <div class="mt-8 pt-6 border-t border-slate-100 flex items-center gap-3">
+        <span class="text-sm text-slate-500">مشاركة:</span>
+        <a href="#" class="w-8 h-8 bg-slate-100 hover:bg-primary-100 hover:text-primary-600 rounded-lg flex items-center justify-center transition text-sm"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="w-8 h-8 bg-slate-100 hover:bg-primary-100 hover:text-primary-600 rounded-lg flex items-center justify-center transition text-sm"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://wa.me/?text=${encodeURIComponent(b.title+' - عيادة الدكتور فارس')}" target="_blank" class="w-8 h-8 bg-slate-100 hover:bg-green-100 hover:text-wa rounded-lg flex items-center justify-center transition text-sm"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+  `);
+}
+
+// ============================================================
+// نموذج الحجز
+// ============================================================
+document.getElementById('bookingForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name = document.getElementById('bkName').value.trim();
+  const phone = document.getElementById('bkPhone').value.trim();
+  const email = document.getElementById('bkEmail').value.trim();
+  const svc = document.getElementById('bkService');
+  const svcName = svc.options[svc.selectedIndex]?.text || '';
+  const date = document.getElementById('bkDate').value;
+  const time = document.getElementById('bkTime').value;
+  const notes = document.getElementById('bkNotes').value.trim();
+
+  if(!name||!phone){toast('يرجى تعبئة الحقول الإلزامية','error');return}
+
+  const msg = `طلب حجز موعد جديد\n\nالاسم: ${name}\nالهاتف: ${phone}\nالبريد: ${email||'لم يحدد'}\nالخدمة: ${svcName||'لم يحدد'}\nالتاريخ: ${date||'لم يحدد'}\nالوقت: ${time||'لم يحدد'}\nملاحظات: ${notes||'لا يوجد'}`;
+  window.open(`https://wa.me/966500000000?text=${encodeURIComponent(msg)}`,'_blank');
+  toast('تم فتح واتساب لإرسال طلب الحجز','info');
+});
+
+function submitBookingInternal(){
+  const name = document.getElementById('bkName').value.trim();
+  const phone = document.getElementById('bkPhone').value.trim();
+  const email = document.getElementById('bkEmail').value.trim();
+  const svcId = +document.getElementById('bkService').value;
+  const date = document.getElementById('bkDate').value;
+  const time = document.getElementById('bkTime').value;
+  const notes = document.getElementById('bkNotes').value.trim();
+
+  if(!name||!phone){toast('يرجى تعبئة الحقول الإلزامية','error');return}
+
+  // إضافة مريض جديد إذا لم يكن موجوداً
+  let pid = patients.find(p=>p.phone===phone)?.id;
+  if(!pid){
+    pid = nextPatientId++;
+    patients.push({id:pid,name,phone,email,date:fmt(today),notes:''});
+  }
+  // إضافة حجز
+  appointments.push({id:nextAptId++,patientId:pid,serviceId:svcId||1,date:date||fmt(addDays(today,1)),time:time||'10:00 ص',status:'waiting',notes,created:fmt(today)});
+  toast('تم حفظ الحجز بنجاح!','success');
+  document.getElementById('bookingForm').reset();
+}
+
+// نموذج الاتصال
+document.getElementById('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  toast('تم إرسال رسالتك بنجاح، سنتواصل معك قريباً','success');
+  e.target.reset();
+});
+
+// ============================================================
+// لوحة التحكم
+// ============================================================
+function showAdmin(){
+  document.getElementById('frontend').style.display='none';
+  document.getElementById('adminApp').style.display='block';
+  document.getElementById('waFloat').style.display='none';
+  const logged = sessionStorage.getItem('adminLogged');
+  if(logged){
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminMain').style.display='flex';
+    renderAdminSection('dashboard');
+  }
+}
+function goToFrontend(){
+  document.getElementById('frontend').style.display='block';
+  document.getElementById('adminApp').style.display='none';
+  document.getElementById('waFloat').style.display='flex';
+  navigateTo('home');
+}
+
+// تسجيل الدخول
+document.getElementById('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if(u==='admin'&&p==='admin123'){
+    sessionStorage.setItem('adminLogged','1');
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminMain').style.display='flex';
+    renderAdminSection('dashboard');
+    toast('تم تسجيل الدخول بنجاح','success');
+  } else {
+    toast('بيانات الدخول غير صحيحة','error');
+  }
+});
+function adminLogout(){
+  sessionStorage.removeItem('adminLogged');
+  document.getElementById('adminMain').style.display='none';
+  document.getElementById('adminLogin').style.display='flex';
+  toast('تم تسجيل الخروج','info');
+}
+
+// توجيه لوحة التحكم
+const adminTitles={dashboard:'لوحة المعلومات',patients:'إدارة المرضى',appointments:'إدارة الحجوزات',services:'إدارة الخدمات',blogAdmin:'إدارة المقالات',whatsapp:'إدارة واتساب',settings:'الإعدادات'};
+document.querySelectorAll('[data-admin]').forEach(l=>l.addEventListener('click',e=>{
+  e.preventDefault();
+  renderAdminSection(l.dataset.admin);
+}));
+
+function renderAdminSection(sec){
+  currentAdmin = sec;
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+sec)?.classList.add('active');
+  document.querySelectorAll('[data-admin]').forEach(l=>l.classList.toggle('active',l.dataset.admin===sec));
+  document.getElementById('adminPageTitle').textContent = adminTitles[sec]||'';
+
+  if(sec==='dashboard') renderDashboard();
+  else if(sec==='patients') renderPatients();
+  else if(sec==='appointments') renderAppointments();
+  else if(sec==='services') renderAdminServices();
+  else if(sec==='blogAdmin') renderAdminBlog();
+  else if(sec==='whatsapp') renderWhatsApp();
+}
+
+// ===== لوحة المعلومات =====
+function renderDashboard(){
+  const confirmed = appointments.filter(a=>a.status==='confirmed').length;
+  const waiting = appointments.filter(a=>a.status==='waiting').length;
+  const cancelled = appointments.filter(a=>a.status==='cancelled').length;
+  const todayApts = appointments.filter(a=>a.date===fmt(today)&&a.status!=='cancelled').length;
+  const weekApts = appointments.filter(a=>{const d=new Date(a.date);const diff=(d-today)/(86400000);return diff>=0&&diff<=7&&a.status!=='cancelled'}).length;
+  const monthApts = appointments.filter(a=>{const d=new Date(a.date);return d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()&&a.status!=='cancelled'}).length;
+  const rate = appointments.length ? Math.round(confirmed/(confirmed+cancelled)*100) : 0;
+
+  document.getElementById('kpiCards').innerHTML = `
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><div class="flex items-center justify-between mb-3"><span class="text-sm text-slate-500">إجمالي المرضى</span><div class="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600"><i class="fas fa-users"></i></div></div><div class="stat-num text-3xl font-extrabold">${patients.length}</div></div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><div class="flex items-center justify-between mb-3"><span class="text-sm text-slate-500">حجوزات اليوم</span><div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600"><i class="fas fa-calendar-day"></i></div></div><div class="stat-num text-3xl font-extrabold">${todayApts}</div></div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><div class="flex items-center justify-between mb-3"><span class="text-sm text-slate-500">حجوزات الأسبوع</span><div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600"><i class="fas fa-calendar-week"></i></div></div><div class="stat-num text-3xl font-extrabold">${weekApts}</div></div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><div class="flex items-center justify-between mb-3"><span class="text-sm text-slate-500">نسبة التأكيد</span><div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600"><i class="fas fa-chart-pie"></i></div></div><div class="stat-num text-3xl font-extrabold">${rate}%</div></div>
+  `;
+
+  // الحجوزات القادمة
+  const upcoming = appointments.filter(a=>a.date>=fmt(today)&&a.status!=='cancelled'&&a.status!=='done').sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)).slice(0,5);
+  document.getElementById('upcomingCount').textContent = `${upcoming.length} حجز قادم`;
+  document.getElementById('upcomingTable').innerHTML = upcoming.map(a=>{
+    const p = getPatient(a.patientId);
+    const s = getService(a.serviceId);
+    return `<tr class="table-row border-b border-slate-50"><td class="px-6 py-3 font-medium">${p?.name||'غير معروف'}</td><td class="px-6 py-3 text-slate-500">${s?.name||'-'}</td><td class="px-6 py-3 text-slate-500">${a.date}</td><td class="px-6 py-3 text-slate-500">${a.time}</td><td class="px-6 py-3">${statusBadge(a.status)}</td><td class="px-6 py-3 text-center"><button onclick="changeAptStatus(${a.id},'confirmed')" class="text-green-600 hover:text-green-700 mx-1" title="تأكيد"><i class="fas fa-check"></i></button><button onclick="changeAptStatus(${a.id},'cancelled')" class="text-red-500 hover:text-red-600 mx-1" title="إلغاء"><i class="fas fa-times"></i></button></td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">لا توجد حجوزات قادمة</td></tr>';
+
+  // رسم بياني - حركة الحجوزات
+  if(chartInstances.apt) chartInstances.apt.destroy();
+  const labels = [];
+  const dataConfirmed = [];
+  const dataWaiting = [];
+  for(let i=1;i<=30;i++){
+    const d = fmt(addDays(today,-30+i));
+    labels.push(i%5===0?i+'':'');
+    dataConfirmed.push(appointments.filter(a=>a.date===d&&a.status==='confirmed').length);
+    dataWaiting.push(appointments.filter(a=>a.date===d&&a.status==='waiting').length);
+  }
+  chartInstances.apt = new Chart(document.getElementById('aptChart'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'مؤكد',data:dataConfirmed,borderColor:'#0D9488',backgroundColor:'rgba(13,148,136,.1)',fill:true,tension:.4,pointRadius:0},
+      {label:'قيد الانتظار',data:dataWaiting,borderColor:'#F59E0B',backgroundColor:'rgba(245,158,11,.1)',fill:true,tension:.4,pointRadius:0}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{family:'Cairo'}}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+
+  // رسم بياني - الخدمات
+  if(chartInstances.svc) chartInstances.svc.destroy();
+  const svcCount = SERVICES.map(s=>({name:s.name,count:appointments.filter(a=>a.serviceId===s.id).length})).sort((a,b)=>b.count-a.count).slice(0,5);
+  chartInstances.svc = new Chart(document.getElementById('svcChart'),{
+    type:'doughnut',
+    data:{labels:svcCount.map(s=>s.name),datasets:[{data:svcCount.map(s=>s.count),backgroundColor:['#0D9488','#14B8A6','#2DD4BF','#99F6E4','#CCFBF1'],borderWidth:0}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{family:'Cairo',size:11},padding:12}}}}
+  });
+}
+
+// ===== إدارة المرضى =====
+function renderPatients(filter=''){
+  const f = filter.toLowerCase();
+  const list = patients.filter(p=>!f||p.name.toLowerCase().includes(f)||p.phone.includes(f));
+  document.getElementById('patientsTable').innerHTML = list.map((p,i)=>`
+    <tr class="table-row border-b border-slate-50">
+      <td class="px-6 py-3 text-slate-400">${i+1}</td>
+      <td class="px-6 py-3 font-medium">${p.name}</td>
+      <td class="px-6 py-3 text-slate-500" dir="ltr">${p.phone}</td>
+      <td class="px-6 py-3 text-slate-500">${p.email||'-'}</td>
+      <td class="px-6 py-3 text-slate-500">${p.date}</td>
+      <td class="px-6 py-3 text-center">
+        <button onclick="viewPatient(${p.id})" class="text-primary-600 hover:text-primary-700 mx-1" title="عرض"><i class="fas fa-eye"></i></button>
+        <button onclick="openEditPatient(${p.id})" class="text-amber-500 hover:text-amber-600 mx-1" title="تعديل"><i class="fas fa-edit"></i></button>
+        <button onclick="deletePatient(${p.id})" class="text-red-500 hover:text-red-600 mx-1" title="حذف"><i class="fas fa-trash"></i></button>
+        <a href="https://wa.me/966${p.phone.replace(/^0/,'')}" target="_blank" class="text-wa hover:text-green-700 mx-1 inline-block" title="واتساب"><i class="fab fa-whatsapp"></i></a>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">لا توجد نتائج</td></tr>';
+}
+document.getElementById('patientSearch')?.addEventListener('input',e=>renderPatients(e.target.value));
+
+function viewPatient(id){
+  const p = getPatient(id);if(!p)return;
+  const apts = appointments.filter(a=>a.patientId===id);
+  openModal(`
+    <div class="p-8">
+      <div class="flex items-center justify-between mb-6"><h3 class="text-xl font-bold">ملف المريض</h3><button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button></div>
+      <div class="grid sm:grid-cols-2 gap-4 mb-6">
+        <div><span class="text-xs text-slate-400">الاسم</span><p class="font-semibold">${p.name}</p></div>
+        <div><span class="text-xs text-slate-400">الهاتف</span><p class="font-semibold" dir="ltr">${p.phone}</p></div>
+        <div><span class="text-xs text-slate-400">البريد</span><p class="font-semibold">${p.email||'-'}</p></div>
+        <div><span class="text-xs text-slate-400">تاريخ التسجيل</span><p class="font-semibold">${p.date}</p></div>
+        <div class="sm:col-span-2"><span class="text-xs text-slate-400">ملاحظات</span><p class="font-semibold">${p.notes||'لا توجد ملاحظات'}</p></div>
+      </div>
+      <h4 class="font-bold mb-3">سجل الحجوزات (${apts.length})</h4>
+      <div class="space-y-2 max-h-48 overflow-y-auto">${apts.length?apts.map(a=>{
+        const s=getService(a.serviceId);
+        return `<div class="flex items-center justify-between bg-slate-50 rounded-lg px-4 py-2 text-sm"><span>${s?.name||'-'}</span><span class="text-slate-500">${a.date} - ${a.time}</span>${statusBadge(a.status)}</div>`;
+      }).join(''):'<p class="text-slate-400 text-sm">لا توجد حجوزات</p>'}</div>
+    </div>
+  `);
+}
+
+function openAddPatient(){
+  openModal(`
+    <div class="p-8">
+      <h3 class="text-xl font-bold mb-6">إضافة مريض جديد</h3>
+      <form onsubmit="savePatient(event)" class="space-y-4">
+        <div><label class="block text-sm font-semibold mb-1">الاسم الكامل</label><input type="text" id="pName" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
+        <div><label class="block text-sm font-semibold mb-1">رقم الهاتف</label><input type="tel" id="pPhone" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none" dir="ltr"></div>
+        <div><label class="block text-sm font-semibold mb-1">البريد الإلكتروني</label><input type="email" id="pEmail" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
+        <div><label class="block text-sm font-semibold mb-1">ملاحظات</label><textarea id="pNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea></div>
+        <div class="flex gap-3"><button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">حفظ</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div>
+      </form>
+    </div>
+  `);
+}
+
+function savePatient(e){
+  e.preventDefault();
+  patients.push({id:nextPatientId++,name:document.getElementById('pName').value,phone:document.getElementById('pPhone').value,email:document.getElementById('pEmail').value,date:fmt(today),notes:document.getElementById('pNotes').value});
+  closeModal();renderPatients();toast('تم إضافة المريض بنجاح');
+}
+
+function openEditPatient(id){
+  const p=getPatient(id);if(!p)return;
+  openModal(`
+    <div class="p-8">
+      <h3 class="text-xl font-bold mb-6">تعديل بيانات المريض</h3>
+      <form onsubmit="updatePatient(event,${id})" class="space-y-4">
+        <div><label class="block text-sm font-semibold mb-1">الاسم الكامل</label><input type="text" id="pName" value="${p.name}" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
+        <div><label class="block text-sm font-semibold mb-1">رقم الهاتف</label><input type="tel" id="pPhone" value="${p.phone}" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none" dir="ltr"></div>
+        <div><label class="block text-sm font-semibold mb-1">البريد الإلكتروني</label><input type="email" id="pEmail" value="${p.email||''}" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
+        <div><label class="block text-sm font-semibold mb-1">ملاحظات</label><textarea id="pNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none">${p.notes||''}</textarea></div>
+        <div class="flex gap-3"><button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">تحديث</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div>
+      </form>
+    </div>
+  `);
+}
+
+function updatePatient(e,id){
+  e.preventDefault();
+  const p=getPatient(id);if(!p)return;
+  p.name=document.getElementById('pName').value;p.phone=document.getElementById('pPhone').value;p.email=document.getElementById('pEmail').value;p.notes=document.getElementById('pNotes').value;
+  closeModal();renderPatients();toast('تم تحديث البيانات بنجاح');
+}
+
+function deletePatient(id){
+  openModal(`<div class="p-8 text-center"><div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i></div><h3 class="text-lg font-bold mb-2">تأكيد الحذف</h3><p class="text-slate-500 text-sm mb-6">هل أنت متأكد من حذف هذا المريض؟ لا يمكن التراجع عن هذا الإجراء.</p><div class="flex gap-3"><button onclick="confirmDeletePatient(${id})" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-xl font-semibold text-sm transition">حذف</button><button onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div></div>`);
+}
+function confirmDeletePatient(id){patients=patients.filter(p=>p.id!==id);closeModal();renderPatients();toast('تم حذف المريض','info')}
+
+function exportData(type){
+  if(type==='patients'){
+    let csv = 'الاسم,الهاتف,البريد,تاريخ التسجيل,ملاحظات\n';
+    patients.forEach(p=>{csv+=`"${p.name}","${p.phone}","${p.email||''}","${p.date}","${p.notes||''}"\n`});
+    const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');a.href=url;a.download='patients.csv';a.click();URL.revokeObjectURL(url);
+    toast('تم تصدير البيانات بنجاح');
+  }
+}
+
+// ===== إدارة الحجوزات =====
+function renderAppointments(){
+  const filter = document.getElementById('aptFilter')?.value||'all';
+  const list = appointments.filter(a=>filter==='all'||a.status===filter).sort((a,b)=>b.date.localeCompare(a.date));
+
+  document.getElementById('appointmentsTable').innerHTML = list.map((a,i)=>{
+    const p=getPatient(a.patientId);const s=getService(a.serviceId);
+    return `<tr class="table-row border-b border-slate-50">
+      <td class="px-4 py-3 text-slate-400">${a.id}</td>
+      <td class="px-4 py-3 font-medium">${p?.name||'غير معروف'}</td>
+      <td class="px-4 py-3 text-slate-500" dir="ltr">${p?.phone||'-'}</td>
+      <td class="px-4 py-3 text-slate-500">${s?.name||'-'}</td>
+      <td class="px-4 py-3 text-slate-500">${a.date}</td>
+      <td class="px-4 py-3 text-slate-500">${a.time}</td>
+      <td class="px-4 py-3">${statusBadge(a.status)}</td>
+      <td class="px-4 py-3 text-center whitespace-nowrap">
+        ${a.status==='waiting'?`<button onclick="changeAptStatus(${a.id},'confirmed')" class="text-green-600 hover:text-green-700 mx-0.5" title="تأكيد"><i class="fas fa-check"></i></button>`:''}
+        ${a.status!=='cancelled'&&a.status!=='done'?`<button onclick="changeAptStatus(${a.id},'cancelled')" class="text-red-500 hover:text-red-600 mx-0.5" title="إلغاء"><i class="fas fa-times"></i></button>`:''}
+        ${a.status!=='done'?`<button onclick="changeAptStatus(${a.id},'done')" class="text-blue-500 hover:text-blue-600 mx-0.5" title="مكتمل"><i class="fas fa-check-double"></i></button>`:''}
+        <button onclick="changeAptStatus(${a.id},'rescheduled')" class="text-purple-500 hover:text-purple-600 mx-0.5" title="إعادة جدولة"><i class="fas fa-redo"></i></button>
+        <a href="https://wa.me/966${(p?.phone||'').replace(/^0/,'')}" target="_blank" class="text-wa hover:text-green-700 mx-0.5 inline-block" title="واتساب"><i class="fab fa-whatsapp"></i></a>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">لا توجد حجوزات</td></tr>';
+
+  renderCalendar();
+}
+
+function changeAptStatus(id,status){
+  const a=appointments.find(x=>x.id===id);if(!a)return;
+  a.status=status;
+  renderAppointments();
+  const statusNames={confirmed:'تأكيد',cancelled:'إلغاء',done:'إكمال',rescheduled:'إعادة جدولة'};
+  toast(`تم ${statusNames[status]||'تحديث'} الحجز بنجاح`);
+}
+
+function setAptView(view){
+  document.getElementById('aptTableView').style.display=view==='table'?'block':'none';
+  document.getElementById('aptCalView').style.display=view==='calendar'?'block':'none';
+  document.getElementById('aptTableViewBtn').className=view==='table'?'bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition':'bg-slate-100 text-slate-600 px-4 py-2 rounded-lg text-sm font-semibold transition';
+  document.getElementById('aptCalViewBtn').className=view==='calendar'?'bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition':'bg-slate-100 text-slate-600 px-4 py-2 rounded-lg text-sm font-semibold transition';
+  if(view==='calendar') renderCalendar();
+}
+
+function renderCalendar(){
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('calTitle').textContent = `${months[calMonth]} ${calYear}`;
+  const firstDay = new Date(calYear,calMonth,1).getDay();
+  const daysInMonth = new Date(calYear,calMonth+1,0).getDate();
+  const todayStr = fmt(today);
+  let html = '';
+  // أيام فارغة قبل أول يوم في الشهر (السبت = 0 في التقويم العربي)
+  const startOffset = (firstDay+1)%7;
+  for(let i=0;i<startOffset;i++) html+='<div></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasApt = appointments.some(a=>a.date===dateStr&&a.status!=='cancelled');
+    const isToday = dateStr===todayStr;
+    html+=`<div class="cal-day ${isToday?'today':''} ${hasApt?'has-apt':''}" onclick="showCalDay('${dateStr}')">${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()}
+function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()}
+
+function showCalDay(dateStr){
+  const dayApts = appointments.filter(a=>a.date===dateStr);
+  const det = document.getElementById('calDayDetails');
+  if(!dayApts.length){det.innerHTML=`<p class="text-center text-slate-400 text-sm py-4">لا توجد حجوزات في هذا اليوم</p>`;det.classList.remove('hidden');return}
+  det.innerHTML = `<h4 class="font-bold text-sm mb-3">حجوزات يوم ${dateStr}</h4><div class="space-y-2">${dayApts.map(a=>{const p=getPatient(a.patientId);const s=getService(a.serviceId);return `<div class="flex items-center justify-between bg-slate-50 rounded-lg px-4 py-2 text-sm"><span class="font-medium">${p?.name||'-'}</span><span class="text-slate-500">${a.time} - ${s?.name||'-'}</span>${statusBadge(a.status)}</div>`}).join('')}</div>`;
+  det.classList.remove('hidden');
+}
+
+function openAddAppointment(){
+  const pOptions = patients.map(p=>`<option value="${p.id}">${p.name} (${p.phone})</option>`).join('');
+  const sOptions = SERVICES.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  openModal(`
+    <div class="p-8">
+      <h3 class="text-xl font-bold mb-6">إضافة حجز جديد</h3>
+      <form onsubmit="saveAppointment(event)" class="space-y-4">
+        <div><label class="block text-sm font-semibold mb-1">المريض</label><select id="aPatient" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-primary-500 outline-none"><option value="">اختر المريض</option>${pOptions}</select></div>
+        <div><label class="block text-sm font-semibold mb-1">الخدمة</label><select id="aService" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-primary-500 outline-none"><option value="">اختر الخدمة</option>${sOptions}</select></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm font-semibold mb-1">التاريخ</label><input type="date" id="aDate" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
+          <div><label class="block text-sm font-semibold mb-1">الوقت</label><input type="time" id="aTime" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div>
+        </div>
+        <div><label class="block text-sm font-semibold mb-1">ملاحظات</label><textarea id="aNotes" rows="2" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea></div>
+        <div class="flex gap-3"><button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">حفظ الحجز</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div>
+      </form>
+    </div>
+  `);
+}
+
+function saveAppointment(e){
+  e.preventDefault();
+  const pid=+document.getElementById('aPatient').value;
+  const sid=+document.getElementById('aService').value;
+  const d=document.getElementById('aDate').value;
+  const t=document.getElementById('aTime').value;
+  appointments.push({id:nextAptId++,patientId:pid,serviceId:sid,date:d,time:t,status:'waiting',notes:document.getElementById('aNotes').value,created:fmt(today)});
+  closeModal();renderAppointments();toast('تم إضافة الحجز بنجاح');
+}
+
+// ===== إدارة الخدمات =====
+function renderAdminServices(){
+  document.getElementById('adminServicesGrid').innerHTML = SERVICES.map(s=>`
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center text-primary-600 text-xl"><i class="${s.icon}"></i></div>
+        <div class="flex gap-1">
+          <button onclick="openEditService(${s.id})" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-amber-50 hover:text-amber-600 flex items-center justify-center text-slate-400 transition text-sm"><i class="fas fa-edit"></i></button>
+          <button onclick="deleteService(${s.id})" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-red-50 hover:text-red-500 flex items-center justify-center text-slate-400 transition text-sm"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <h4 class="font-bold mb-1">${s.name}</h4>
+      <p class="text-slate-500 text-sm leading-relaxed line-clamp-2">${s.desc}</p>
+      <div class="mt-3 text-xs text-slate-400"><i class="fas fa-calendar-check ml-1"></i>${appointments.filter(a=>a.serviceId===s.id).length} حجز</div>
+    </div>
+  `).join('');
+}
+
+function openAddService(){
+  openModal(`<div class="p-8"><h3 class="text-xl font-bold mb-6">إضافة خدمة جديدة</h3><form onsubmit="saveNewService(event)" class="space-y-4"><div><label class="block text-sm font-semibold mb-1">اسم الخدمة</label><input type="text" id="sName" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div><div><label class="block text-sm font-semibold mb-1">الوصف</label><textarea id="sDesc" rows="3" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea></div><div><label class="block text-sm font-semibold mb-1">أيقونة Font Awesome</label><input type="text" id="sIcon" value="fas fa-tooth" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none" dir="ltr"></div><div class="flex gap-3"><button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">حفظ</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div></form></div>`);
+}
+function saveNewService(e){
+  e.preventDefault();
+  SERVICES.push({id:SERVICES.length+1,name:document.getElementById('sName').value,icon:document.getElementById('sIcon').value,desc:document.getElementById('sDesc').value,details:document.getElementById('sDesc').value,steps:[],faq:[]});
+  closeModal();renderAdminServices();toast('تم إضافة الخدمة بنجاح');
+}
+
+function openEditService(id){
+  const s=getService(id);if(!s)return;
+  openModal(`<div class="p-8"><h3 class="text-xl font-bold mb-6">تعديل الخدمة</h3><form onsubmit="updateService(event,${id})" class="space-y-4"><div><label class="block text-sm font-semibold mb-1">اسم الخدمة</label><input type="text" id="sName" value="${s.name}" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div><div><label class="block text-sm font-semibold mb-1">الوصف</label><textarea id="sDesc" rows="3" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none">${s.desc}</textarea></div><div><label class="block text-sm font-semibold mb-1">أيقونة</label><input type="text" id="sIcon" value="${s.icon}" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none" dir="ltr"></div><div class="flex gap-3"><button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">تحديث</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div></form></div>`);
+}
+function updateService(e,id){
+  e.preventDefault();const s=getService(id);if(!s)return;
+  s.name=document.getElementById('sName').value;s.desc=document.getElementById('sDesc').value;s.icon=document.getElementById('sIcon').value;
+  closeModal();renderAdminServices();toast('تم تحديث الخدمة');
+}
+function deleteService(id){
+  const idx=SERVICES.findIndex(s=>s.id===id);if(idx<0)return;
+  SERVICES.splice(idx,1);renderAdminServices();toast('تم حذف الخدمة','info');
+}
+
+// ===== إدارة المقالات =====
+function renderAdminBlog(){
+  document.getElementById('articlesTable').innerHTML = BLOGS.map(b=>`
+    <tr class="table-row border-b border-slate-50">
+      <td class="px-6 py-3 font-medium">${b.title}</td>
+      <td class="px-6 py-3 text-slate-500">${b.cat}</td>
+      <td class="px-6 py-3 text-slate-500">${b.date}</td>
+      <td class="px-6 py-3">${b.published?'<span class="badge badge-confirm">منشور</span>':'<span class="badge badge-wait">مسودة</span>'}</td>
+      <td class="px-6 py-3 text-center">
+        <button onclick="toggleBlogPublish(${b.id})" class="text-amber-500 hover:text-amber-600 mx-1" title="${b.published?'إلغاء نشر':'نشر'}"><i class="fas ${b.published?'fa-eye-slash':'fa-eye'}"></i></button>
+        <button onclick="openEditArticle(${b.id})" class="text-primary-600 hover:text-primary-700 mx-1" title="تعديل"><i class="fas fa-edit"></i></button>
+        <button onclick="deleteArticle(${b.id})" class="text-red-500 hover:text-red-600 mx-1" title="حذف"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">لا توجد مقالات</td></tr>';
+}
+
+function openAddArticle(){
+  openModal(`<div class="p-8"><h3 class="text-xl font-bold mb-6">إضافة مقال جديد</h3><form onsubmit="saveArticle(event)" class="space-y-4"><div><label class="block text-sm font-semibold mb-1">العنوان</label><input type="text" id="bTitle" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div><div><label class="block text-sm font-semibold mb-1">التصنيف</label><input type="text" id="bCat" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div><div><label class="block text-sm font-semibold mb-1">الملخص</label><textarea id="bSummary" rows="2" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea></div><div><label class="block text-sm font-semibold mb-1">المحتوى (HTML)</label><textarea id="bContent" rows="6" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none font-mono"></textarea></div><label class="flex items-center gap-2"><input type="checkbox" id="bPub" class="w-4 h-4"><span class="text-sm">نشر فوراً</span></label><div class="flex gap-3"><button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">حفظ</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div></form></div>`);
+}
+
+function saveArticle(e){
+  e.preventDefault();
+  BLOGS.push({id:nextBlogId++,title:document.getElementById('bTitle').value,cat:document.getElementById('bCat').value,date:fmt(today),summary:document.getElementById('bSummary').value,content:document.getElementById('bContent').value,published:document.getElementById('bPub').checked});
+  closeModal();renderAdminBlog();toast('تم إضافة المقال');
+}
+
+function openEditArticle(id){
+  const b=BLOGS.find(x=>x.id===id);if(!b)return;
+  openModal(`<div class="p-8"><h3 class="text-xl font-bold mb-6">تعديل المقال</h3><form onsubmit="updateArticle(event,${id})" class="space-y-4"><div><label class="block text-sm font-semibold mb-1">العنوان</label><input type="text" id="bTitle" value="${b.title}" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div><div><label class="block text-sm font-semibold mb-1">التصنيف</label><input type="text" id="bCat" value="${b.cat}" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div><div><label class="block text-sm font-semibold mb-1">الملخص</label><textarea id="bSummary" rows="2" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none">${b.summary}</textarea></div><div><label class="block text-sm font-semibold mb-1">المحتوى</label><textarea id="bContent" rows="6" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none font-mono">${b.content}</textarea></div><label class="flex items-center gap-2"><input type="checkbox" id="bPub" ${b.published?'checked':''} class="w-4 h-4"><span class="text-sm">منشور</span></label><div class="flex gap-3"><button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2.5 rounded-xl font-semibold text-sm transition">تحديث</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div></form></div>`);
+}
+
+function updateArticle(e,id){
+  e.preventDefault();const b=BLOGS.find(x=>x.id===id);if(!b)return;
+  b.title=document.getElementById('bTitle').value;b.cat=document.getElementById('bCat').value;b.summary=document.getElementById('bSummary').value;b.content=document.getElementById('bContent').value;b.published=document.getElementById('bPub').checked;
+  closeModal();renderAdminBlog();toast('تم تحديث المقال');
+}
+
+function toggleBlogPublish(id){const b=BLOGS.find(x=>x.id===id);if(!b)return;b.published=!b.published;renderAdminBlog();toast(b.published?'تم نشر المقال':'تم إلغاء النشر')}
+function deleteArticle(id){BLOGS=BLOGS.filter(b=>b.id!==id);renderAdminBlog();toast('تم حذف المقال','info')}
+
+// ===== واتساب =====
+function renderWhatsApp(){
+  const statusColors={new:'bg-blue-100 text-blue-700',processing:'bg-amber-100 text-amber-700',done:'bg-green-100 text-green-700'};
+  const statusNames={new:'جديدة',processing:'قيد المعالجة',done:'منتهية'};
+  document.getElementById('waChatsList').innerHTML = waChats.map(c=>`
+    <div class="px-5 py-4 hover:bg-slate-50 transition cursor-pointer flex items-start gap-3">
+      <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center text-primary-600 shrink-0"><i class="fas fa-user"></i></div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between mb-1"><span class="font-semibold text-sm">${c.name}</span><span class="text-xs text-slate-400">${c.time}</span></div>
+        <p class="text-sm text-slate-500 truncate">${c.lastMsg}</p>
+        <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded-full ${statusColors[c.status]}">${statusNames[c.status]}</span>
+      </div>
+    </div>
+  `).join('') || '<p class="p-6 text-center text-slate-400 text-sm">لا توجد محادثات</p>';
+
+  document.getElementById('waTemplatesList').innerHTML = waTemplates.map(t=>`
+    <div class="px-5 py-4 hover:bg-slate-50 transition">
+      <div class="flex items-center justify-between mb-2"><span class="font-semibold text-sm">${t.name}</span><button onclick="deleteTemplate(${t.id})" class="text-red-400 hover:text-red-500 text-xs"><i class="fas fa-trash"></i></button></div>
+      <p class="text-xs text-slate-500 whitespace-pre-line leading-relaxed">${t.text}</p>
+    </div>
+  `).join('');
+}
+
+function openAddTemplate(){
+  openModal(`<div class="p-8"><h3 class="text-xl font-bold mb-6">إضافة قالب رسالة</h3><form onsubmit="saveTemplate(event)" class="space-y-4"><div><label class="block text-sm font-semibold mb-1">اسم القالب</label><input type="text" id="tName" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none"></div><div><label class="block text-sm font-semibold mb-1">نص الرسالة</label><p class="text-xs text-slate-400 mb-1">المتغيرات: {اسم المريض} {الخدمة} {التاريخ} {الوقت} {رقم الهاتف} {اسم الطبيب}</p><textarea id="tText" rows="5" required class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 outline-none resize-none"></textarea></div><div class="flex gap-3"><button type="submit" class="flex-1 bg-wa hover:bg-green-600 text-white py-2.5 rounded-xl font-semibold text-sm transition">حفظ</button><button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm transition">إلغاء</button></div></form></div>`);
+}
+function saveTemplate(e){e.preventDefault();waTemplates.push({id:waTemplates.length+1,name:document.getElementById('tName').value,text:document.getElementById('tText').value});closeModal();renderWhatsApp();toast('تم إضافة القالب')}
+function deleteTemplate(id){waTemplates=waTemplates.filter(t=>t.id!==id);renderWhatsApp();toast('تم حذف القالب','info')}
+
+// ===== الإعدادات =====
+document.getElementById('clinicForm')?.addEventListener('submit',e=>{e.preventDefault();toast('تم حفظ معلومات العيادة')});
+document.getElementById('waSettingsForm')?.addEventListener('submit',e=>{e.preventDefault();toast('تم حفظ إعدادات واتساب')});
+
+// ===== تبديل الشريط الجانبي (موبايل) =====
+document.getElementById('sidebarToggle')?.addEventListener('click',()=>{
+  const sb = document.getElementById('adminSidebar');
+  sb.classList.toggle('-translate-x-full');
+  sb.classList.toggle('translate-x-0');
+});
+
+// ============================================================
+// التعامل مع الروابط التلقائية
+// ============================================================
+function handleHash(){
+  const hash = location.hash.replace('#','');
+  if(hash==='admin-login'){showAdmin();return}
+  if(['home','about','services','appointments','blog','contact'].includes(hash)){
+    document.getElementById('frontend').style.display='block';
+    document.getElementById('adminApp').style.display='none';
+    document.getElementById('waFloat').style.display='flex';
+    navigateTo(hash);
+  }
+}
+window.addEventListener('hashchange',handleHash);
+
+// ============================================================
+// تهيئة الموقع
+// ============================================================
+buildFrontend();
+animateCounters();
+handleHash();
+
+// تمرير الهيدر
+let lastScroll = 0;
+window.addEventListener('scroll',()=>{
+  const h = document.getElementById('mainHeader');
+  const st = window.scrollY;
+  if(st > 100){h.classList.add('shadow-md');h.classList.remove('shadow-none')}else{h.classList.remove('shadow-md');h.classList.add('shadow-none')}
+  lastScroll = st;
+});
+</script>
+</body>
+</html>
